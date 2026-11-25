@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MasterBeat</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><h1>MASTER<span>BEAT</span></h1><div id="songInfo">MasterBeat Demo - United Beats</div></header>
+<main>
+  <canvas id="stage" width="520" height="640"></canvas>
+  <aside>
+    <div class="stat">EX <strong id="ex">0</strong>/<span id="maxEx">0</span></div>
+    <div class="stat">COMBO <strong id="combo">0</strong></div>
+    <div class="stat">GAUGE <strong id="gauge">22</strong>%</div>
+    <div class="stat" id="judgeNow">READY</div>
+    <div class="stat small" id="counts"></div>
+    <button id="startBtn">START (Enter)</button>
+    <button id="restartBtn">RESTART</button>
+    <label class="small">Load .bms chart text <input type="file" id="fileInput" accept=".bms,.bme,.bml"></label>
+    <p class="small">Keys: <b>Shift</b> scratch, <b>S D F Space J K L</b> keys 1-7.<br>Judgement: PGREAT 25ms / GREAT 60 / GOOD 120 / BAD 200.</p>
+    <div id="result" class="hidden"></div>
+  </aside>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>

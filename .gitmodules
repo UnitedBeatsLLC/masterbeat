@@ -1,0 +1,32 @@
+[submodule "engines/beatoraja"]
+	path = engines/beatoraja
+	url = https://github.com/robertpelloni/beatoraja.git
+[submodule "engines/ksm-v2"]
+	path = engines/ksm-v2
+	url = https://github.com/robertpelloni/ksm-v2.git
+[submodule "engines/supersaber"]
+	path = engines/supersaber
+	url = https://github.com/robertpelloni/supersaber.git
+[submodule "engines/itgmania"]
+	path = engines/itgmania
+	url = https://github.com/robertpelloni/itgmania.git
+[submodule "engines/stepmania"]
+	path = engines/stepmania
+	url = https://github.com/robertpelloni/stepmania.git
+[submodule "engines/pianogame"]
+	path = engines/pianogame
+	url = https://github.com/robertpelloni/pianogame.git
+	branch = master
+[submodule "engines/linthesia"]
+	path = engines/linthesia
+	url = https://github.com/robertpelloni/linthesia.git
+[submodule "engines/hymnmania"]
+	path = engines/hymnmania
+	url = https://github.com/robertpelloni/hymnmania.git
+[submodule "engines/arrowvortex"]
+	path = engines/arrowvortex
+	url = https://github.com/robertpelloni/arrowvortex.git
+	branch = release
+[submodule "engines/bobmani"]
+	path = engines/bobmani
+	url = https://github.com/robertpelloni/bobmani.git

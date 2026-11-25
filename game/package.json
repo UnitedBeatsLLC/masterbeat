@@ -1,0 +1,12 @@
+{
+  "name": "masterbeat-game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MasterBeat web game: IIDX-inspired 7-key + scratch piano BMS player (parser/judgement engine + canvas UI).",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/engine.test.js"
+  },
+  "engines": { "node": ">=22" }
+}
