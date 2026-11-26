@@ -1,11 +1,17 @@
 // MasterBeat web playfield: canvas renderer + keyboard input + WebAudio synth hits.
 import { parseBMS, ScoreKeeper, nearestNote, judgeFor, evaluateHold, DEMO_BMS, LANES } from './engine.js';
+import { parseSettings, serializeSettings, clampHiSpeed, effectiveLeadSec, rebindKey, keyToLaneMap, defaultSettings } from './settings.js';
+
+let settings = parseSettings(localStorage.getItem('masterbeat.settings'));
+let KEY_TO_LANE = keyToLaneMap(settings);
+let pendingBindLane = null;
+const saveSettings = () => localStorage.setItem('masterbeat.settings', serializeSettings(settings));
 
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
 const LANE_W = canvas.width / LANES.length;
 const HIT_Y = canvas.height - 90;
-const LEAD_SEC = 1.6; // seconds of notes visible ahead
+const LEAD_SEC = 1.6; // replaced at draw time by effectiveLeadSec(settings.hiSpeed)
 
 let chart = parseBMS(DEMO_BMS);
 let keeper = new ScoreKeeper(chart.notes.length);
@@ -93,18 +99,19 @@ function draw() {
     ctx.fillRect(x, 0, LANE_W - 2, canvas.height);
     if (held.has(i)) { ctx.fillStyle = 'rgba(232,121,249,.25)'; ctx.fillRect(x, HIT_Y, LANE_W - 2, canvas.height - HIT_Y); }
     ctx.fillStyle = '#8f8fb5'; ctx.font = '11px system-ui';
-    ctx.fillText(LANES[i].key, x + 8, canvas.height - 12);
+    ctx.fillText(settings.keys[i].replace('Key', ''), x + 8, canvas.height - 12);
   }
   ctx.fillStyle = '#e879f9'; ctx.fillRect(0, HIT_Y, canvas.width, 3);
   for (const n of chart.notes) {
     if (n.hit) continue;
     const dt = n.time - t;
-    if (dt > LEAD_SEC) break;
+    const lead = effectiveLeadSec(settings.hiSpeed);
+    if (dt > lead) break;
     if (dt < -0.2) continue;
-    const y = HIT_Y - (dt / LEAD_SEC) * HIT_Y;
+    const y = HIT_Y - (dt / lead) * HIT_Y;
     ctx.fillStyle = n.lane === 0 ? '#ff5d8f' : '#7dd3fc';
     if (n.type === 'ln' && n.endTime != null) {
-      const yEnd = HIT_Y - ((n.endTime - t) / LEAD_SEC) * HIT_Y;
+      const yEnd = HIT_Y - ((n.endTime - t) / lead) * HIT_Y;
       ctx.globalAlpha = holding.get(n.lane)?.note === n ? 0.95 : 0.55;
       ctx.fillRect(n.lane * LANE_W + 10, yEnd, LANE_W - 22, y - yEnd);
       ctx.globalAlpha = 1;
@@ -143,8 +150,30 @@ async function start() {
   playing = true; loop();
 }
 
-const KEY_TO_LANE = { Shift: 0, KeyS: 1, KeyD: 2, KeyF: 3, Space: 4, KeyJ: 5, KeyK: 6, KeyL: 7 };
+function renderBindList() {
+  $('bindList').innerHTML = LANES.map((l, i) =>
+    `<button data-bind="${i}" class="${pendingBindLane === i ? 'binding' : ''}">${l.name}: ${settings.keys[i].replace('Key', '')}${pendingBindLane === i ? ' (press a key...)' : ''}</button>`).join(' ');
+  document.querySelectorAll('[data-bind]').forEach(b => b.onclick = () => { pendingBindLane = Number(b.dataset.bind); renderBindList(); });
+}
+$('hiSpeed').value = settings.hiSpeed;
+$('hiSpeedVal').textContent = settings.hiSpeed.toFixed(2) + 'x';
+$('hiSpeed').oninput = e => {
+  settings = { ...settings, hiSpeed: clampHiSpeed(e.target.value) };
+  $('hiSpeedVal').textContent = settings.hiSpeed.toFixed(2) + 'x';
+  saveSettings(); draw();
+};
+$('resetKeys').onclick = () => { settings = { ...defaultSettings(), hiSpeed: settings.hiSpeed }; KEY_TO_LANE = keyToLaneMap(settings); saveSettings(); renderBindList(); draw(); };
+renderBindList();
+
 addEventListener('keydown', e => {
+  if (pendingBindLane !== null) {
+    e.preventDefault();
+    const r = rebindKey(settings, pendingBindLane, e.code);
+    if (r.ok) { settings = r.settings; KEY_TO_LANE = keyToLaneMap(settings); saveSettings(); }
+    else { $('judgeNow').textContent = 'BIND FAILED: ' + r.reason; }
+    pendingBindLane = null; renderBindList(); draw();
+    return;
+  }
   if (e.code === 'Enter') { start(); return; }
   const lane = KEY_TO_LANE[e.code];
   if (lane === undefined || e.repeat) return;

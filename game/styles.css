@@ -7,6 +7,8 @@ aside { display:flex; flex-direction:column; gap:.5rem; min-width:220px; }
 .stat { background:#171726; border-radius:.4rem; padding:.5rem .7rem; }
 .small { font-size:.8rem; color:#aaa6c2; }
 button { background:#e879f9; border:0; border-radius:.4rem; padding:.6rem; font-weight:700; cursor:pointer; }
+#bindList button { background:#2a2a3e; color:#eee; margin:.15rem; padding:.35rem .5rem; font-weight:400; }
+#bindList button.binding { background:#e879f9; color:#14101f; }
 #restartBtn { background:#2a2a3e; color:#eee; }
 .hidden { display:none; }
 #result { background:#171726; border:1px solid #e879f9; border-radius:.5rem; padding:.8rem; white-space:pre-line; }
