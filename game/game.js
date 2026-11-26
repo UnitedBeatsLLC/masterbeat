@@ -1,6 +1,10 @@
 // MasterBeat web playfield: canvas renderer + keyboard input + WebAudio synth hits.
 import { parseBMS, ScoreKeeper, nearestNote, judgeFor, evaluateHold, DEMO_BMS, LANES } from './engine.js';
 import { parseSettings, serializeSettings, clampHiSpeed, effectiveLeadSec, rebindKey, keyToLaneMap, defaultSettings } from './settings.js';
+import { CourseRun, demoCourse } from './course.js';
+
+let courseRun = null; // active CourseRun in course mode, else null
+let courseCharts = [];
 
 let settings = parseSettings(localStorage.getItem('masterbeat.settings'));
 let KEY_TO_LANE = keyToLaneMap(settings);
@@ -44,6 +48,17 @@ function updateHud(s) {
   $('ex').textContent = s.ex; $('combo').textContent = s.combo; $('gauge').textContent = s.gauge;
   $('counts').textContent = Object.entries(s.counts).map(([k, v]) => `${k} ${v}`).join('  ');
 }
+// Every judgement also feeds the course gauge when a course is running.
+function applyJudge(judge) {
+  const snap = keeper.apply(judge);
+  if (courseRun) {
+    courseRun.judge(judge.name);
+    $('courseStat').textContent = `${courseRun.course.name} - Stage ${courseRun.stageIndex + 1}/${courseRun.course.stages.length} - COURSE GAUGE ${Math.round(courseRun.gauge)}`;
+    if (courseRun.failedAt !== null && playing) finish();
+  }
+  return snap;
+}
+
 function press(lane) {
   if (!playing) return;
   beep(LANE_FREQ[lane], lane === 0 ? 0.12 : 0.07, lane === 0 ? 'sawtooth' : 'square');
@@ -52,7 +67,7 @@ function press(lane) {
   if (hit.note.type === 'ln') { holding.set(lane, { note: hit.note, pressSec: now() }); return; }
   hit.note.hit = true; hit.note.judged = hit.judge.name;
   lastJudge = hit.judge.name; lastJudgeAt = performance.now();
-  updateHud(keeper.apply(hit.judge));
+  updateHud(applyJudge(hit.judge));
   $('judgeNow').textContent = hit.judge.name;
 }
 function release(lane) {
@@ -63,7 +78,7 @@ function release(lane) {
   const judge = evaluateHold(h.note, h.pressSec, now());
   h.note.judged = judge.name;
   lastJudge = judge.name; lastJudgeAt = performance.now();
-  updateHud(keeper.apply(judge));
+  updateHud(applyJudge(judge));
   $('judgeNow').textContent = judge.name;
 }
 function completeHolds() {
@@ -73,7 +88,7 @@ function completeHolds() {
       h.note.hit = true;
       const judge = evaluateHold(h.note, h.pressSec, h.note.endTime);
       h.note.judged = judge.name;
-      updateHud(keeper.apply(judge));
+      updateHud(applyJudge(judge));
       $('judgeNow').textContent = judge.name;
     }
   }
@@ -84,7 +99,7 @@ function sweepMisses() {
     if (holding.get(n.lane)?.note === n) continue; // an LN being held is not a miss
     if (!n.hit && t - n.time > 0.2) {
       n.hit = true; n.judged = 'POOR';
-      updateHud(keeper.apply(judgeFor(999)));
+      updateHud(applyJudge(judgeFor(999)));
       $('judgeNow').textContent = 'POOR';
     }
     if (n.time - t > 1) break;
@@ -118,10 +133,11 @@ function draw() {
     }
     ctx.fillRect(n.lane * LANE_W + 4, y - 7, LANE_W - 10, 12);
   }
-  // groove gauge
+  // groove gauge (course gauge takes over in course mode)
+  const gaugeVal = courseRun ? courseRun.gauge : keeper.gauge;
   ctx.fillStyle = '#2a2a3e'; ctx.fillRect(canvas.width - 22, 20, 12, 300);
-  ctx.fillStyle = keeper.gauge >= 80 ? '#4ade80' : '#e879f9';
-  const h = 300 * keeper.gauge / 100;
+  ctx.fillStyle = gaugeVal >= 80 ? '#4ade80' : '#e879f9';
+  const h = 300 * gaugeVal / 100;
   ctx.fillRect(canvas.width - 22, 20 + 300 - h, 12, h);
   if (performance.now() - lastJudgeAt < 500 && lastJudge) {
     ctx.fillStyle = '#fff'; ctx.font = 'bold 26px system-ui'; ctx.textAlign = 'center';
@@ -137,14 +153,57 @@ function loop() {
 function finish() {
   playing = false; cancelAnimationFrame(raf); draw();
   const s = keeper.snapshot();
+  if (courseRun) {
+    const continues = courseRun.finishStage(s) && courseRun.failedAt === null;
+    if (continues) {
+      $('courseStat').textContent = `Stage cleared - next stage starting...`;
+      loadCourseStage(courseRun.stageIndex);
+      startAt = audioCtx.currentTime + 1.5;
+      playing = true; loop();
+      return;
+    }
+    const r = courseRun.result();
+    const totalStages = courseRun.course.stages.length;
+    courseRun = null;
+    $('result').textContent =
+      `${r.cleared ? 'COURSE CLEAR!' : 'COURSE FAILED'}\n${r.course}\nGrade ${r.grade} - EX ${r.ex}/${r.maxEx} (${r.exPercent}%)\nFinal course gauge ${r.gauge}\nStages cleared ${r.stagesCleared}/${totalStages}\n` +
+      Object.entries(r.counts).map(([k, v]) => `${k}: ${v}`).join('\n');
+    $('result').classList.remove('hidden');
+    $('courseStat').textContent = '';
+    return;
+  }
   $('result').textContent =
     `${s.cleared ? 'CLEAR!' : 'FAILED'}\nEX ${s.ex} / ${s.maxEx}\nMax combo ${s.maxCombo}\n` +
     Object.entries(s.counts).map(([k, v]) => `${k}: ${v}`).join('\n');
   $('result').classList.remove('hidden');
 }
+function loadCourseStage(idx) {
+  chart = courseCharts[idx];
+  keeper = new ScoreKeeper(chart.notes.length);
+  holding.clear();
+  $('songInfo').textContent = `${chart.title} (Course stage ${idx + 1})`;
+  $('maxEx').textContent = keeper.maxEx;
+  updateHud(keeper.snapshot());
+}
+async function startCourse() {
+  if (!audioCtx) audioCtx = new AudioContext();
+  await audioCtx.resume();
+  const course = demoCourse(parseBMS);
+  courseCharts = course.stages.map(s => ({
+    title: s.title, bpm: 132, notes: s.notes.map(n => ({ ...n, hit: false, judged: null })),
+    durationSec: (s.notes.length ? s.notes[s.notes.length - 1].time : 0) + 2,
+  }));
+  courseRun = new CourseRun(course);
+  loadCourseStage(0);
+  $('result').classList.add('hidden');
+  $('courseStat').textContent = `${course.name} - Stage 1/${course.stages.length} - COURSE GAUGE 100`;
+  startAt = audioCtx.currentTime + 1.0;
+  playing = true; loop();
+}
 async function start() {
   if (!audioCtx) audioCtx = new AudioContext();
   await audioCtx.resume();
+  courseRun = null; $('courseStat').textContent = '';
   reset($('fileInput').dataset.bms || DEMO_BMS);
   startAt = audioCtx.currentTime + 1.0;
   playing = true; loop();
@@ -181,6 +240,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const lane = KEY_TO_LANE[e.code]; if (lane !== undefined) { held.delete(lane); release(lane); draw(); } });
 $('startBtn').onclick = start;
+$('courseBtn').onclick = startCourse;
 $('restartBtn').onclick = start;
 $('fileInput').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
