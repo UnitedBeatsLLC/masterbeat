@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseBMS, judgeFor, ScoreKeeper, nearestNote, DEMO_BMS, LANES } from '../engine.js';
+import { parseBMS, judgeFor, ScoreKeeper, nearestNote, evaluateHold, DEMO_BMS, LANES } from '../engine.js';
 
 test('parses demo chart: title, bpm, notes on lanes with increasing times', () => {
   const c = parseBMS(DEMO_BMS);
@@ -38,6 +38,28 @@ test('score keeper: EX, combo, gauge, clear threshold', () => {
   snap = s.snapshot();
   assert.equal(snap.combo, 0); assert.equal(snap.counts.POOR, 1);
   assert.equal(snap.cleared, snap.gauge >= 80);
+});
+
+test('long notes: 5x channels pair into LN spans; demo chart contains one', () => {
+  const c = parseBMS(DEMO_BMS);
+  const lns = c.notes.filter(n => n.type === 'ln');
+  assert.equal(lns.length, 1);
+  assert.ok(lns[0].endTime > lns[0].time);
+  assert.equal(lns[0].lane, 1);
+});
+
+test('long notes: unterminated LN is reported and dropped, never zero-length', () => {
+  const c = parseBMS('#BPM 120\n#00151:1000000000000000\n');
+  assert.equal(c.notes.filter(n => n.type === 'ln').length, 0);
+  assert.ok(c.unsupported.some(u => u.includes('LN-unterminated')));
+});
+
+test('evaluateHold: clean hold keeps head judgement, early release breaks to BAD', () => {
+  const c = parseBMS(DEMO_BMS);
+  const ln = c.notes.find(n => n.type === 'ln');
+  assert.equal(evaluateHold(ln, ln.time + 0.01, ln.endTime).name, 'PGREAT');
+  assert.equal(evaluateHold(ln, ln.time + 0.01, ln.time + 0.1).name, 'BAD');
+  assert.equal(evaluateHold(ln, ln.time + 0.5, ln.endTime).name, 'POOR');
 });
 
 test('nearestNote hits in-window and ignores far-future notes', () => {

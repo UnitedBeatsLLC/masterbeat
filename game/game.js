@@ -1,5 +1,5 @@
 // MasterBeat web playfield: canvas renderer + keyboard input + WebAudio synth hits.
-import { parseBMS, ScoreKeeper, nearestNote, judgeFor, DEMO_BMS, LANES } from './engine.js';
+import { parseBMS, ScoreKeeper, nearestNote, judgeFor, evaluateHold, DEMO_BMS, LANES } from './engine.js';
 
 const canvas = document.getElementById('stage');
 const ctx = canvas.getContext('2d');
@@ -12,6 +12,7 @@ let keeper = new ScoreKeeper(chart.notes.length);
 let audioCtx = null, startAt = 0, playing = false, raf = 0;
 let lastJudge = '', lastJudgeAt = 0;
 const held = new Set();
+const holding = new Map(); // lane -> { note, pressSec }
 
 const $ = id => document.getElementById(id);
 function beep(freq, dur = 0.07, type = 'square', gain = 0.05) {
@@ -42,14 +43,39 @@ function press(lane) {
   beep(LANE_FREQ[lane], lane === 0 ? 0.12 : 0.07, lane === 0 ? 'sawtooth' : 'square');
   const hit = nearestNote(chart.notes, lane, now());
   if (!hit) return;
+  if (hit.note.type === 'ln') { holding.set(lane, { note: hit.note, pressSec: now() }); return; }
   hit.note.hit = true; hit.note.judged = hit.judge.name;
   lastJudge = hit.judge.name; lastJudgeAt = performance.now();
   updateHud(keeper.apply(hit.judge));
   $('judgeNow').textContent = hit.judge.name;
 }
+function release(lane) {
+  const h = holding.get(lane);
+  if (!h) return;
+  holding.delete(lane);
+  h.note.hit = true;
+  const judge = evaluateHold(h.note, h.pressSec, now());
+  h.note.judged = judge.name;
+  lastJudge = judge.name; lastJudgeAt = performance.now();
+  updateHud(keeper.apply(judge));
+  $('judgeNow').textContent = judge.name;
+}
+function completeHolds() {
+  for (const [lane, h] of holding) {
+    if (now() >= h.note.endTime) {
+      holding.delete(lane);
+      h.note.hit = true;
+      const judge = evaluateHold(h.note, h.pressSec, h.note.endTime);
+      h.note.judged = judge.name;
+      updateHud(keeper.apply(judge));
+      $('judgeNow').textContent = judge.name;
+    }
+  }
+}
 function sweepMisses() {
   const t = now();
   for (const n of chart.notes) {
+    if (holding.get(n.lane)?.note === n) continue; // an LN being held is not a miss
     if (!n.hit && t - n.time > 0.2) {
       n.hit = true; n.judged = 'POOR';
       updateHud(keeper.apply(judgeFor(999)));
@@ -77,6 +103,12 @@ function draw() {
     if (dt < -0.2) continue;
     const y = HIT_Y - (dt / LEAD_SEC) * HIT_Y;
     ctx.fillStyle = n.lane === 0 ? '#ff5d8f' : '#7dd3fc';
+    if (n.type === 'ln' && n.endTime != null) {
+      const yEnd = HIT_Y - ((n.endTime - t) / LEAD_SEC) * HIT_Y;
+      ctx.globalAlpha = holding.get(n.lane)?.note === n ? 0.95 : 0.55;
+      ctx.fillRect(n.lane * LANE_W + 10, yEnd, LANE_W - 22, y - yEnd);
+      ctx.globalAlpha = 1;
+    }
     ctx.fillRect(n.lane * LANE_W + 4, y - 7, LANE_W - 10, 12);
   }
   // groove gauge
@@ -91,7 +123,7 @@ function draw() {
 }
 function loop() {
   if (!playing) return;
-  sweepMisses(); draw();
+  completeHolds(); sweepMisses(); draw();
   if (now() > chart.durationSec + 0.5) { finish(); return; }
   raf = requestAnimationFrame(loop);
 }
@@ -118,7 +150,7 @@ addEventListener('keydown', e => {
   if (lane === undefined || e.repeat) return;
   e.preventDefault(); held.add(lane); press(lane); draw();
 });
-addEventListener('keyup', e => { const lane = KEY_TO_LANE[e.code]; if (lane !== undefined) { held.delete(lane); draw(); } });
+addEventListener('keyup', e => { const lane = KEY_TO_LANE[e.code]; if (lane !== undefined) { held.delete(lane); release(lane); draw(); } });
 $('startBtn').onclick = start;
 $('restartBtn').onclick = start;
 $('fileInput').onchange = async e => {

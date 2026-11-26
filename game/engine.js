@@ -11,6 +11,8 @@ export const LANES = [
   { channel: '19', name: 'KEY7', key: 'L' },
 ];
 const CHANNEL_TO_LANE = Object.fromEntries(LANES.map((l, i) => [l.channel, i]));
+// BMS long-note channels are the 5x twins of the 1x key channels (LNTYPE 1: start/end pairs).
+const LN_CHANNEL_TO_LANE = Object.fromEntries(LANES.map((l, i) => [String(Number(l.channel) + 40), i]));
 
 export const JUDGE_WINDOWS = [
   { name: 'PGREAT', maxMs: 25, ex: 2, gauge: 1.0 },
@@ -69,18 +71,36 @@ export function parseBMS(text) {
     return sec + (beat - prevBeat) * (60 / bpm);
   };
   let maxBeat = 0;
-  for (const [measure, evts] of measures) {
-    for (const { channel, data } of evts) {
+  const lnOpen = new Map(); // lane -> pending LN start note
+  for (const measure of [...measures.keys()].sort((a, b) => a - b)) {
+    for (const { channel, data } of measures.get(measure)) {
       const lane = CHANNEL_TO_LANE[channel];
-      if (lane === undefined) continue;
+      const lnLane = LN_CHANNEL_TO_LANE[channel];
+      if (lane === undefined && lnLane === undefined) continue;
       const slots = data.length / 2;
       for (let i = 0; i < slots; i++) {
         if (data.slice(i * 2, i * 2 + 2) === '00') continue;
         const beat = measure * 4 + (i / slots) * 4;
         maxBeat = Math.max(maxBeat, beat);
-        chart.notes.push({ lane, beat, time: beatToSec(beat), hit: false, judged: null });
+        if (lnLane !== undefined) {
+          if (!lnOpen.has(lnLane)) {
+            const start = { lane: lnLane, beat, time: beatToSec(beat), endBeat: null, endTime: null, type: 'ln', hit: false, judged: null };
+            lnOpen.set(lnLane, start); chart.notes.push(start);
+          } else {
+            const start = lnOpen.get(lnLane);
+            start.endBeat = beat; start.endTime = beatToSec(beat);
+            lnOpen.delete(lnLane);
+          }
+        } else {
+          chart.notes.push({ lane, beat, time: beatToSec(beat), type: 'tap', hit: false, judged: null });
+        }
       }
     }
+  }
+  // Unterminated LNs are reported, never silently kept as zero-length notes.
+  for (const [lane, start] of lnOpen) {
+    chart.unsupported.push(`LN-unterminated-lane${lane}`);
+    chart.notes.splice(chart.notes.indexOf(start), 1);
   }
   chart.notes.sort((a, b) => a.time - b.time);
   chart.durationBeats = maxBeat + 4;
@@ -111,6 +131,18 @@ export class ScoreKeeper {
       cleared: this.gauge >= 80,
     };
   }
+}
+
+// Long-note judgement: the head is judged like a tap; releasing more than
+// 200ms before the tail downgrades the whole note to BAD (IIDX-style break).
+export function evaluateHold(note, pressSec, releaseSec) {
+  if (!note || note.type !== 'ln' || note.endTime == null) return null;
+  const head = judgeFor((pressSec - note.time) * 1000);
+  if (head.name === 'POOR') return head;
+  if (releaseSec != null && releaseSec < note.endTime - 0.2) {
+    return JUDGE_WINDOWS.find(w => w.name === 'BAD');
+  }
+  return head;
 }
 
 // Find the nearest unhit note in a lane within the BAD window; returns {note, judge} or null.
@@ -144,4 +176,5 @@ export const DEMO_BMS = `#TITLE MasterBeat Demo
 #00215:01000000010000000100000001000000
 #00219:00000100000001000001000000010000
 #00216:10001000100010001000100010001000
+#00251:10000000000000000000000000000001
 `;
