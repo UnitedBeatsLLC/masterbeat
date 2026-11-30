@@ -58,6 +58,23 @@ export function parseBMS(text) {
       }
     }
   }
+  // Measure lengths (channel 02, decimal ratio of a 4-beat measure; beatoraja/BMS spec).
+  const measureLen = new Map();
+  for (const [measure, evts] of measures) {
+    for (const { channel, data } of evts) {
+      if (channel === '02') {
+        const ratio = parseFloat(data);
+        if (Number.isFinite(ratio) && ratio > 0) measureLen.set(measure, ratio);
+      }
+    }
+  }
+  const maxMeasure = Math.max(0, ...measures.keys());
+  const measureStart = [0];
+  for (let m = 0; m <= maxMeasure; m++) {
+    measureStart[m + 1] = measureStart[m] + (measureLen.get(m) ?? 1) * 4;
+  }
+  const beatOf = (measure, fraction) => measureStart[measure] + fraction * (measureLen.get(measure) ?? 1) * 4;
+
   // Collect BPM changes (channel 03, hex BPM per slot)
   for (const [measure, evts] of measures) {
     for (const { channel, data } of evts) {
@@ -65,7 +82,7 @@ export function parseBMS(text) {
         const slots = data.length / 2;
         for (let i = 0; i < slots; i++) {
           const hex = data.slice(i * 2, i * 2 + 2);
-          if (hex !== '00') bpmChanges.push({ beat: measure * 4 + (i / slots) * 4, bpm: parseInt(hex, 16) });
+          if (hex !== '00') bpmChanges.push({ beat: beatOf(measure, i / slots), bpm: parseInt(hex, 16) });
         }
       }
     }
@@ -90,7 +107,7 @@ export function parseBMS(text) {
       const slots = data.length / 2;
       for (let i = 0; i < slots; i++) {
         if (data.slice(i * 2, i * 2 + 2) === '00') continue;
-        const beat = measure * 4 + (i / slots) * 4;
+        const beat = beatOf(measure, i / slots);
         maxBeat = Math.max(maxBeat, beat);
         const wav = data.slice(i * 2, i * 2 + 2).toUpperCase();
         if (lnLane !== undefined) {
@@ -114,7 +131,7 @@ export function parseBMS(text) {
     chart.notes.splice(chart.notes.indexOf(start), 1);
   }
   chart.notes.sort((a, b) => a.time - b.time);
-  chart.durationBeats = maxBeat + 4;
+  chart.durationBeats = Math.max(maxBeat + 4, measureStart[maxMeasure + 1] ?? maxBeat + 4);
   chart.durationSec = beatToSec(chart.durationBeats);
   chart.unsupported = [...new Set(chart.unsupported)];
   return chart;

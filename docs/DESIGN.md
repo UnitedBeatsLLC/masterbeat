@@ -40,3 +40,7 @@ BMS subset parser (`game/engine.js`): `#TITLE`, `#ARTIST`, `#BPM`, `#PLAYER`, me
 ## Relationship to bobmani
 
 `bobmani` remains the legacy suite umbrella (its own submodule tree). MasterBeat is the United Beats *product* above the engines: one game, one design, engines as references and future runtimes — not a second copy of bobmani's tree. If the two ever conflict, this doc wins for MasterBeat.
+
+## Timing conformance (v0.7.0)
+
+Timing follows the BMS spec as implemented by beatoraja (`engines/beatoraja` reference): measure-length channel 02 scales measures, channel 03 BPM changes apply at slot positions inside the (possibly scaled) measure. `game/test/timing.test.js` cross-checks parser output against hand-computed times (120 BPM = 0.5s/beat) rather than the parser's own math, including combined length+BPM cases and a no-02 regression guard. Running beatoraja itself for a binary diff remains a heavier future check (Java toolchain) and is not claimed here.
