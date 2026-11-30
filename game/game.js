@@ -73,6 +73,44 @@ function beep(freq, dur = 0.07, type = 'square', gain = 0.05) {
 }
 const LANE_FREQ = [90, 262, 294, 330, 392, 440, 494, 587];
 
+// MIDI keyboard input (Web MIDI): notes resolve through MidiMapper into the
+// same press/release path as the computer keyboard.
+import { MidiMapper } from './midi.js';
+const midiMapper = MidiMapper.parse(localStorage.getItem('masterbeat.midi'));
+$('midiBtn').onclick = async () => {
+  if (!navigator.requestMIDIAccess) { $('midiStat').textContent = 'MIDI: Web MIDI not supported in this browser'; return; }
+  try {
+    const access = await navigator.requestMIDIAccess();
+    const hook = () => {
+      let count = 0;
+      for (const input of access.inputs.values()) {
+        count++;
+        input.onmidimessage = ev => {
+          const [status, note, vel] = ev.data;
+          const cmd = status & 0xf0;
+          if (cmd === 0x90 && vel > 0) {
+            const hit = midiMapper.handleNoteOn(note, vel);
+            if (hit?.learned !== undefined) {
+              localStorage.setItem('masterbeat.midi', midiMapper.serialize());
+              $('midiStat').textContent = `MIDI: learned note ${hit.note} -> lane ${hit.learned}`;
+              return;
+            }
+            if (hit) { held.add(hit.lane); press(hit.lane); draw(); }
+          } else if (cmd === 0x80 || (cmd === 0x90 && vel === 0)) {
+            const off = midiMapper.handleNoteOff(note);
+            if (off) { held.delete(off.lane); release(off.lane); draw(); }
+          }
+        };
+      }
+      $('midiStat').textContent = count ? `MIDI: ${count} device(s) live - play!` : 'MIDI: access granted, no devices found';
+    };
+    access.onstatechange = hook;
+    hook();
+  } catch (e) {
+    $('midiStat').textContent = 'MIDI unavailable: ' + e.message;
+  }
+};
+
 function now() { return audioCtx ? audioCtx.currentTime - startAt : 0; }
 
 function reset(bmsText) {

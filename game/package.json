@@ -6,7 +6,7 @@
   "description": "MasterBeat web game: IIDX-inspired 7-key + scratch piano BMS player (parser/judgement engine + canvas UI).",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/engine.test.js test/settings.test.js test/course.test.js test/scores.test.js test/keysound.test.js test/timing.test.js"
+    "test": "node --test test/engine.test.js test/settings.test.js test/course.test.js test/scores.test.js test/keysound.test.js test/timing.test.js test/midi.test.js"
   },
   "engines": { "node": ">=22" }
 }
