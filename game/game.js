@@ -2,6 +2,17 @@
 import { parseBMS, ScoreKeeper, nearestNote, judgeFor, evaluateHold, DEMO_BMS, LANES } from './engine.js';
 import { parseSettings, serializeSettings, clampHiSpeed, effectiveLeadSec, rebindKey, keyToLaneMap, defaultSettings } from './settings.js';
 import { CourseRun, demoCourse } from './course.js';
+import { parseScores, recordScore, topScores, serializeScores } from './scores.js';
+
+let scoreStore = parseScores(localStorage.getItem('masterbeat.scores'));
+function saveScore(entry) {
+  scoreStore = recordScore(scoreStore, entry);
+  localStorage.setItem('masterbeat.scores', serializeScores(scoreStore));
+  return topScores(scoreStore, entry.chartTitle, 5);
+}
+const boardText = list => list.length
+  ? '\n- LOCAL BEST -\n' + list.map((e, i) => `${i + 1}. ${e.percent}% (EX ${e.ex}/${e.maxEx}) ${e.grade || ''} ${e.dateISO.slice(0, 10)}`).join('\n')
+  : '';
 
 let courseRun = null; // active CourseRun in course mode, else null
 let courseCharts = [];
@@ -167,14 +178,16 @@ function finish() {
     courseRun = null;
     $('result').textContent =
       `${r.cleared ? 'COURSE CLEAR!' : 'COURSE FAILED'}\n${r.course}\nGrade ${r.grade} - EX ${r.ex}/${r.maxEx} (${r.exPercent}%)\nFinal course gauge ${r.gauge}\nStages cleared ${r.stagesCleared}/${totalStages}\n` +
-      Object.entries(r.counts).map(([k, v]) => `${k}: ${v}`).join('\n');
+      Object.entries(r.counts).map(([k, v]) => `${k}: ${v}`).join('\n') +
+      boardText(saveScore({ chartTitle: r.course, ex: r.ex, maxEx: r.maxEx, grade: r.grade, course: true }));
     $('result').classList.remove('hidden');
     $('courseStat').textContent = '';
     return;
   }
   $('result').textContent =
     `${s.cleared ? 'CLEAR!' : 'FAILED'}\nEX ${s.ex} / ${s.maxEx}\nMax combo ${s.maxCombo}\n` +
-    Object.entries(s.counts).map(([k, v]) => `${k}: ${v}`).join('\n');
+    Object.entries(s.counts).map(([k, v]) => `${k}: ${v}`).join('\n') +
+    boardText(saveScore({ chartTitle: chart.title || 'Untitled', ex: s.ex, maxEx: s.maxEx }));
   $('result').classList.remove('hidden');
 }
 function loadCourseStage(idx) {

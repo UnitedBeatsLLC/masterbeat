@@ -1,5 +1,5 @@
 # Version
 
-**0.4.0** - 2026-11-25. Course (dan) mode: 3-stage course on one harsh shared gauge (drains worsen per stage, death fails the run), EX-percent grades AAA-E, auto-advancing stages, seeded demo course charts. Tests 18/18.
+**0.5.0** - 2026-11-30. Local leaderboards: per-chart top-10 score store (percent-ranked, course results included with grade), shown on results screens, persisted per machine. Tests 21/21.
 
-**0.3.0** - hi-speed + key rebinding. **0.2.0** - long notes. **0.1.0** - initial core.
+**0.4.0** - course mode. **0.3.0** - settings. **0.2.0** - long notes. **0.1.0** - core.
