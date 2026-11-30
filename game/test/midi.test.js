@@ -25,7 +25,8 @@ test('learn mode rebinds, steals the note from its old lane, then exits', () => 
   assert.deepEqual(learned, { learned: 2, note: 60 });
   assert.equal(mm.map[60], 2);
   assert.equal(Object.values(mm.map).filter(l => l === 1).length, 0);
-  assert.equal(mm.handleNoteOn(62).lane, 2, 'other bindings intact; learn mode exited');
+  assert.equal(mm.handleNoteOn(62), null, 'the learned lane\'s old note is freed (one note, one lane)');
+  assert.equal(mm.handleNoteOn(64).lane, 3, 'unrelated bindings intact; learn mode exited');
 });
 
 test('base note shifts the whole window; serialize/parse round-trips', () => {
