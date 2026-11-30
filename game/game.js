@@ -3,6 +3,33 @@ import { parseBMS, ScoreKeeper, nearestNote, judgeFor, evaluateHold, DEMO_BMS, L
 import { parseSettings, serializeSettings, clampHiSpeed, effectiveLeadSec, rebindKey, keyToLaneMap, defaultSettings } from './settings.js';
 import { CourseRun, demoCourse } from './course.js';
 import { parseScores, recordScore, topScores, serializeScores } from './scores.js';
+import { matchWavFiles } from './keysound.js';
+
+const wavBuffers = new Map(); // WAV id -> AudioBuffer (decoded, this machine only)
+async function loadSoundFiles(fileList) {
+  if (!audioCtx) audioCtx = new AudioContext();
+  const files = [...fileList];
+  const { matched, missing } = matchWavFiles(chart, files);
+  let loaded = 0;
+  for (const [id, name] of Object.entries(matched)) {
+    const f = files.find(x => x.name === name);
+    if (!f) continue;
+    try { wavBuffers.set(id, await audioCtx.decodeAudioData(await f.arrayBuffer())); loaded++; }
+    catch { /* undecodable file: synth fallback for that id */ }
+  }
+  $('soundStat').textContent = `Keysounds: ${loaded} loaded${missing.length ? `, missing: ${missing.slice(0, 4).join(', ')}${missing.length > 4 ? '...' : ''}` : ''}`;
+}
+function playNoteSound(note, lane) {
+  const buf = note?.wav && wavBuffers.get(note.wav);
+  if (buf && audioCtx) {
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    src.connect(audioCtx.destination);
+    src.start();
+    return;
+  }
+  beep(LANE_FREQ[lane], lane === 0 ? 0.12 : 0.07, lane === 0 ? 'sawtooth' : 'square');
+}
 
 let scoreStore = parseScores(localStorage.getItem('masterbeat.scores'));
 function saveScore(entry) {
@@ -72,8 +99,9 @@ function applyJudge(judge) {
 
 function press(lane) {
   if (!playing) return;
-  beep(LANE_FREQ[lane], lane === 0 ? 0.12 : 0.07, lane === 0 ? 'sawtooth' : 'square');
-  const hit = nearestNote(chart.notes, lane, now());
+  const hit0 = nearestNote(chart.notes, lane, now());
+  playNoteSound(hit0?.note, lane);
+  const hit = hit0;
   if (!hit) return;
   if (hit.note.type === 'ln') { holding.set(lane, { note: hit.note, pressSec: now() }); return; }
   hit.note.hit = true; hit.note.judged = hit.judge.name;
@@ -259,5 +287,10 @@ $('fileInput').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   $('fileInput').dataset.bms = await f.text();
   reset($('fileInput').dataset.bms);
+  const want = Object.keys(chart.wavs || {}).length;
+  $('soundStat').textContent = want
+    ? `Keysounds: chart wants ${want} samples - load its audio files below (missing samples use synth)`
+    : 'Keysounds: synth fallback (this chart has no #WAV samples)';
 };
+$('soundInput').onchange = e => { if (e.target.files.length) loadSoundFiles(e.target.files); };
 reset(DEMO_BMS); draw();

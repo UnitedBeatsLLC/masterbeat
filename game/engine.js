@@ -26,8 +26,18 @@ export function judgeFor(deltaMs) {
   return JUDGE_WINDOWS.find(w => abs <= w.maxMs);
 }
 
+// BMS object ids are 2-char base36 (01..ZZ). #WAVxx <file> maps id -> sample file.
+export function parseWavDefs(text) {
+  const wavs = {};
+  for (const raw of String(text).split(/\r?\n/)) {
+    const m = raw.trim().match(/^#WAV([0-9A-Z]{2})\s+(.+)$/i);
+    if (m) wavs[m[1].toUpperCase()] = m[2].trim();
+  }
+  return wavs;
+}
+
 export function parseBMS(text) {
-  const chart = { title: '', artist: '', bpm: 130, notes: [], unsupported: [], durationBeats: 0 };
+  const chart = { title: '', artist: '', bpm: 130, notes: [], unsupported: [], durationBeats: 0, wavs: parseWavDefs(text) };
   const bpmChanges = []; // {beat, bpm}
   const measures = new Map(); // measureNo -> [{channel, data}]
   for (const raw of String(text).split(/\r?\n/)) {
@@ -82,9 +92,10 @@ export function parseBMS(text) {
         if (data.slice(i * 2, i * 2 + 2) === '00') continue;
         const beat = measure * 4 + (i / slots) * 4;
         maxBeat = Math.max(maxBeat, beat);
+        const wav = data.slice(i * 2, i * 2 + 2).toUpperCase();
         if (lnLane !== undefined) {
           if (!lnOpen.has(lnLane)) {
-            const start = { lane: lnLane, beat, time: beatToSec(beat), endBeat: null, endTime: null, type: 'ln', hit: false, judged: null };
+            const start = { lane: lnLane, beat, time: beatToSec(beat), endBeat: null, endTime: null, type: 'ln', wav, hit: false, judged: null };
             lnOpen.set(lnLane, start); chart.notes.push(start);
           } else {
             const start = lnOpen.get(lnLane);
@@ -92,7 +103,7 @@ export function parseBMS(text) {
             lnOpen.delete(lnLane);
           }
         } else {
-          chart.notes.push({ lane, beat, time: beatToSec(beat), type: 'tap', hit: false, judged: null });
+          chart.notes.push({ lane, beat, time: beatToSec(beat), type: 'tap', wav, hit: false, judged: null });
         }
       }
     }
