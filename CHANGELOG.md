@@ -2,7 +2,7 @@
 
 Canonical version/date: [VERSION.md](VERSION.md).
 
-- Unreleased (working tree, unverified live): folder load reports total charts found + loaded name; `TOGGLE THEME` switches `data-theme` light/dark persisted as `masterbeat.theme` with dedicated `themeStat` (defaults to OS `prefers-color-scheme`); theme now covers panels/fields/buttons via variables (dark values unchanged; canvas stays a dark playfield); second small-screen breakpoint at 420px; `midiStat` shows the live note window on boot/base-change/cancel with a lane 0-7 guard; `reset()` surfaces `chart.unsupported` in `songInfo` text + `title` instead of dropping silently; `tools/verify.mjs` also accepts Node 24 `ℹ tests/pass/fail` summaries (TAP still tried first); inline SVG favicon removes the lone `favicon.ico` 404.
+- Unreleased (on main post-0.8.0): folder load reports total charts found + loaded name; `TOGGLE THEME` switches `data-theme` light/dark persisted as `masterbeat.theme` with dedicated `themeStat` (defaults to OS `prefers-color-scheme`); theme now covers panels/fields/buttons via variables (dark values unchanged; canvas stays a dark playfield); second small-screen breakpoint at 420px; `midiStat` shows the live note window on boot/base-change/cancel with a lane 0-7 guard; `reset()` surfaces `chart.unsupported` in `songInfo` text + `title` instead of dropping silently; `tools/verify.mjs` also accepts Node 24 `ℹ tests/pass/fail` summaries (TAP still tried first); inline SVG favicon removes the lone `favicon.ico` 404.
 
 - 0.8.0 (2026-11-30): MIDI keyboard input with learn-mode rebinding and base-note shift.
 - 0.7.0: measure-length timing conformance with hand-computed tests.
