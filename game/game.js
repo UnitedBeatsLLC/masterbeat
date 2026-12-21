@@ -116,7 +116,9 @@ function now() { return audioCtx ? audioCtx.currentTime - startAt : 0; }
 function reset(bmsText) {
   chart = parseBMS(bmsText);
   keeper = new ScoreKeeper(chart.notes.length);
-  $('songInfo').textContent = `${chart.title || 'Untitled'} - ${chart.artist || ''} (BPM ${chart.bpm}, ${chart.notes.length} notes)`;
+  const ignored = [...new Set(chart.unsupported || [])];
+  $('songInfo').textContent = `${chart.title || 'Untitled'} - ${chart.artist || ''} (BPM ${chart.bpm}, ${chart.notes.length} notes)` + (ignored.length ? ` — ignored: ${ignored.slice(0, 3).join(', ')}${ignored.length > 3 ? ` +${ignored.length - 3} more` : ''}` : '');
+  $('songInfo').title = ignored.length ? `Unsupported commands reported, not loaded: ${ignored.join(', ')}` : 'Loaded chart info';
   $('maxEx').textContent = keeper.maxEx;
   updateHud(keeper.snapshot()); $('result').classList.add('hidden');
 }
