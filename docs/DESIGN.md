@@ -1,6 +1,6 @@
-# MasterBeat — Design v0.1.0
+# MasterBeat — Design v0.8.0
 
-Authoritative design for MasterBeat (United Beats LLC), an IIDX-inspired piano BMS game. Status: v0.1.0 playable web core built; items marked **Robert-confirm** are open.
+Authoritative design for MasterBeat (United Beats LLC), an IIDX-inspired piano BMS game. Status: v0.8.0 (2026-11-30) — playable web core plus long notes, hi-speed + rebinding, course mode, leaderboards, WAV keysounds, measure-length timing, MIDI input. Items marked **Robert-confirm** are open.
 
 ## Identity
 
@@ -9,8 +9,8 @@ Authoritative design for MasterBeat (United Beats LLC), an IIDX-inspired piano B
 
 ## Playfield (v1)
 
-- 8 lanes: scratch + 7 keys (IIDX 7-key arrangement). Keyboard: `Shift` scratch, `S D F Space J K L` keys 1–7. Gamepad/MIDI keyboard input: roadmap.
-- Notes fall top→down at constant scroll speed (hi-speed setting 0.5×–3× planned).
+- 8 lanes: scratch + 7 keys (IIDX 7-key arrangement). Keyboard: `Shift` scratch, `S D F Space J K L` keys 1–7. MIDI keyboard input shipped (v0.8.0). Gamepad: roadmap.
+- Notes fall top→down at constant scroll speed (hi-speed 0.5×–3× adjustable, shipped v0.3.0).
 - Audio: WebAudio synthesized key sounds in the web build (no samples ship); BMS `#WAV` assets are user-supplied with real charts.
 
 ## Judgement & scoring (implemented in `game/engine.js`)
@@ -27,15 +27,15 @@ Combo increments on PGREAT/GREAT/GOOD. Clear = gauge ≥ 80 at chart end (groove
 
 ## Chart format
 
-BMS subset parser (`game/engine.js`): `#TITLE`, `#ARTIST`, `#BPM`, `#PLAYER`, measure channels `11–19` (keys) and `16` (scratch), `#xxx03` BPM changes. Long notes, mines, BGA, and `#WAV` playback indexing are roadmap items; unsupported commands are reported, never silently dropped. A built-in demo chart ships so the game is playable with zero external files; users can paste/load their own `.bms` text.
+BMS subset parser (`game/engine.js`): `#TITLE`, `#ARTIST`, `#BPM`, `#PLAYER`, measure channels `11–19` (keys) and `16` (scratch), `#xxx03` BPM changes. Long notes (v0.2.0) and `#WAV` keysound indexing (v0.6.0) shipped; mines and BGA remain roadmap items. Unsupported commands are reported, never silently dropped. A built-in demo chart ships so the game is playable with zero external files; users can paste/load their own `.bms` text.
 
 ## Roadmap
 
 1. **v0.1 (done):** parser + judgement core with tests, playable web game, demo chart, results.
-2. **v0.2:** chart file loading + folder scan UX, hi-speed, key config, long notes.
-3. **v0.3:** audio engine alignment with `engines/beatoraja` behavior (timing cross-checks against the reference player).
-4. **v0.4:** course/dan mode, score persistence + local leaderboards.
-5. **Later:** MIDI keyboard input, VR/saber mode via `engines/supersaber`, SDVX-style knobs via `engines/ksm-v2` charts — **Robert-confirm** sequencing.
+2. **v0.2 (done):** chart file loading + folder scan UX, hi-speed, key config, long notes.
+3. **v0.3 (done):** audio engine alignment with `engines/beatoraja` behavior (timing cross-checks against the reference player).
+4. **v0.4–v0.8 (done):** course/dan mode, score persistence + local leaderboards, WAV keysounds, measure-length timing, MIDI keyboard input.
+5. **Later:** VR/saber mode via `engines/supersaber`, SDVX-style knobs via `engines/ksm-v2` charts — **Robert-confirm** sequencing.
 
 ## Relationship to bobmani
 

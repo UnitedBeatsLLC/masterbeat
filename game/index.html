@@ -16,18 +16,28 @@
     <div class="stat">GAUGE <strong id="gauge">22</strong>%</div>
     <div class="stat" id="judgeNow">READY</div>
     <div class="stat small" id="counts"></div>
-    <button id="startBtn">START (Enter)</button>
+    <button id="startBtn" title="Start the loaded chart (or demo when empty); Enter works too">START (Enter)</button>
     <button id="courseBtn" title="Dan-style course: 3 stages, one harsh shared gauge">START COURSE</button>
-    <button id="restartBtn">RESTART</button>
+    <button id="restartBtn" title="Restart the current chart from the beginning">RESTART</button>
     <div class="stat small" id="courseStat"></div>
-    <label class="small">Load .bms chart text <input type="file" id="fileInput" accept=".bms,.bme,.bml"></label>
-    <label class="small">Keysound audio files (for chart #WAV) <input type="file" id="soundInput" accept="audio/*" multiple></label>
+    <label class="small" title="Load one chart file from disk">Load .bms file <input type="file" id="fileInput" accept=".bms,.bme,.bml"></label>
+    <label class="small" title="Load a folder of charts; the first .bms file loads">Load chart folder <input type="file" id="folderInput" accept=".bms,.bme,.bml" webkitdirectory></label>
+    <label class="small" title="Paste chart text when you have no file">Paste .bms text <textarea id="pasteInput" rows="3" placeholder="#TITLE ..."></textarea></label>
+    <button id="pasteBtn" title="Parse the pasted text as the current chart">LOAD PASTED CHART</button>
+    <div class="stat small" id="pasteStat">Paste empty — file, folder, or demo chart plays.</div>
+    <button id="themeBtn" title="Toggle light and dark theme; saved on this machine">TOGGLE THEME</button>
+    <div class="stat small" id="themeStat">Theme: dark.</div>
+    <label class="small" title="Optional: match the chart's #WAV names; missing ones fall back to synth">Keysound audio files (for chart #WAV) <input type="file" id="soundInput" accept="audio/*" multiple></label>
     <div class="stat small" id="soundStat">Keysounds: synth fallback (load the chart's audio files for real keysounds)</div>
     <button id="midiBtn" title="Play with a MIDI piano keyboard: B below middle C = scratch, C-B = keys 1-7">ENABLE MIDI KEYBOARD</button>
     <div class="stat small" id="midiStat">MIDI: not enabled</div>
+    <label class="small" title="Shift the piano octave window; default 60 is middle C">MIDI base note <input id="midiBase" type="number" min="21" max="108" value="60"></label>
+    <label class="small" title="Rebind one lane to the next MIDI note you play">MIDI learn lane <select id="midiLane"><option value="0">SCRATCH</option><option value="1">KEY1</option><option value="2">KEY2</option><option value="3">KEY3</option><option value="4">KEY4</option><option value="5">KEY5</option><option value="6">KEY6</option><option value="7">KEY7</option></select></label>
+    <button id="midiLearnBtn" title="Arm learn mode, then play one MIDI note to bind it">LEARN MIDI NOTE</button>
+    <button id="midiCancelBtn" title="Exit MIDI learn mode without changing bindings">CANCEL LEARN</button>
     <p class="small">Keys: <b>Shift</b> scratch, <b>S D F Space J K L</b> keys 1-7.<br>Judgement: PGREAT 25ms / GREAT 60 / GOOD 120 / BAD 200.</p>
-    <div class="stat small">HI-SPEED <input id="hiSpeed" type="range" min="0.5" max="3" step="0.05" value="1"> <b id="hiSpeedVal">1.00x</b></div>
-    <div class="stat small" id="keyBinds">Keys: click a lane, then press a key to rebind. <button id="resetKeys">Reset keys</button><div id="bindList"></div></div>
+    <div class="stat small" title="Higher values scroll faster; purely visual, timing windows unchanged">HI-SPEED <input id="hiSpeed" type="range" min="0.5" max="3" step="0.05" value="1" title="Scroll speed 0.5x to 3x; purely visual, timing windows unchanged"> <b id="hiSpeedVal">1.00x</b></div>
+    <div class="stat small" id="keyBinds" title="Click a lane button, then press a keyboard key; duplicates are refused">Keys: click a lane, then press a key to rebind. <button id="resetKeys" title="Restore default keys Shift, S D F Space J K L">Reset keys</button><div id="bindList"></div></div>
     <div id="result" class="hidden"></div>
   </aside>
 </main>

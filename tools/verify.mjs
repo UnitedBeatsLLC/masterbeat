@@ -8,10 +8,15 @@ import { spawnSync } from 'node:child_process';
 const testDir = process.argv[2] || 'game';
 const r = spawnSync('npm', ['test'], { cwd: testDir, encoding: 'utf8', shell: true });
 const out = (r.stdout || '') + (r.stderr || '');
-const m = out.match(/# tests (\d+)[\s\S]*?# pass (\d+)[\s\S]*?# fail (\d+)/);
+let m = out.match(/# tests (\d+)[\s\S]*?# pass (\d+)[\s\S]*?# fail (\d+)/);
+if (!m) {
+  // Node >=22 default spec reporter prints "ℹ tests 32 / ℹ pass 32 / ℹ fail 0".
+  const t = out.match(/[ℹi] tests (\d+)/), p = out.match(/[ℹi] pass (\d+)/), f = out.match(/[ℹi] fail (\d+)/);
+  if (t && p && f) m = [null, t[1], p[1], f[1]];
+}
 if (!m) {
   console.error(out.slice(-2000));
-  console.error('VERIFY: could not parse TAP summary - treating as failure');
+  console.error('VERIFY: could not parse test summary - treating as failure');
   process.exit(2);
 }
 const [, tests, pass, fail] = m.map(Number);

@@ -4,7 +4,7 @@
 
 MasterBeat is United Beats' rhythm-game product: a **beatmania IIDX-inspired, piano-style BMS game** — 7 keys + scratch, BMS-format charts, EX-score judgement — built as a subproject of the United Beats umbrella (`unitedbeats/masterbeat/`), alongside the existing rhythm engines grouped as submodules.
 
-## Play the built-in game (v0.1.0)
+## Play the built-in game (v0.8.0)
 
 ```bash
 node game/server.js   # zero-dependency static server

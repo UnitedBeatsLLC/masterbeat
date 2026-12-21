@@ -3,3 +3,238 @@
 ## 2026-11-24 — Created (Muse / muse-wonder-1.0)
 
 New United Beats subproject at Robert's direction: IIDX-inspired piano BMS game. Playable web core in `game/` (BMS-subset parser channels 11–19/16, BPM changes, PGREAT→POOR windows, EX score, groove gauge; demo chart built in; `.bms` file loading). Engines under `engines/` are gitlinks only (beatoraja, ksm-v2, supersaber, itgmania, stepmania, pianogame@master, linthesia, hymnmania, arrowvortex@release, bobmani) — init on demand, they are heavy. `bobmani` stays the legacy suite umbrella; MasterBeat is the product (see `docs/DESIGN.md`). Next: P1 long notes + hi-speed (see `TODO.md`).
+
+## 2026-12-21 — File-only loop (shell/CDP down, no retry)
+
+Gap extraction from `game/engine.js`, `game/course.js`, `game/game.js`, `game/midi.js`, `docs/DESIGN.md`: MIDI learn/base-note backend exists and is tested but had no UI (`beginLearn` unreachable); chart loading was file-only despite paste/folder expectations; `game/styles.css` was fixed-width with no theme hooks.
+
+Changed (working tree, unverified): created `VISION.md`, `ROADMAP.md`, `DEPLOY.md`, `IDEAS.md`, `CHANGELOG.md`, `MEMORY.md`; extended `TODO.md` with the four gaps above; `game/index.html` + `game/game.js` now expose paste, folder-first-load, MIDI learn/cancel, and base-note shift on the single surface; `game/styles.css` adds variables, responsive wrap, and focus states. No pure tested modules touched.
+
+Blocked-reported: `npm test`, `node tools/verify.mjs game`, Edge CDP `:9222` crawl, Muse.ai sweep, and any commit/push all need a healthy shell. Nothing committed. Next: healthy-shell verification first, then keep new TODO items open until observed.
+
+## 2026-12-21 — Affordance-hint pass (file-only, shell still down)
+
+Changed (working tree, unverified at runtime): `game/index.html` adds missing titles to START, RESTART, hi-speed control, keysound label, and key-rebind/reset controls; `game/game.js` `renderBindList` adds per-lane rebind titles. Read back and confirmed. No tested modules touched.
+
+Observed without shell: Edge `:9222/json/list` shows Borg + HyperNexus targets only — no Muse.ai thread and no `localhost:4174` game tab, so no debate post and no crawl. `http://localhost:4174/` refuses connection; server not running and cannot start here. Paste/folder/MIDI-learn/base-note surfaces read present; responsive/theme remains variables + one breakpoint (no switcher); affordance gap now structurally closed pending a live first-time-human check. Still nothing committed per autonomy ladder.
+
+## 2026-12-21 — File-level QA sweep (no shell; dual-agent legs blocked)
+
+Route manifest (file-level, verified by read): single-page static game — `game/server.js` serves files under `game/` only (`/` → `index.html`, 404 otherwise); no routers, `sitemap.xml`, or cloud functions. Full-route crawl is therefore one page + static assets, pending live load.
+
+Control matrix (all traced file-level, verified by read of `game/index.html` + `game/game.js`): START→`start`, COURSE→`startCourse`, RESTART→`start`, file/folder/paste inputs→`reset` with honest status text, keysound picker→`loadSoundFiles` with missing-sample reporting, MIDI enable/learn/cancel/base-note→`MidiMapper` with persisted map, hi-speed→`clampHiSpeed` + `effectiveLeadSec`, lane rebind + reset→`rebindKey` with duplicate refusal, results/course gauge→`ScoreKeeper`/`CourseRun`. Pure modules (`engine`, `settings`, `course`, `scores`, `keysound`, `midi`) read consistent with `docs/DESIGN.md` windows and gauge rules.
+
+Claims: file presence and wiring = verified (read this pass). Test suite 32/32, server serve, live tooltips/crawl, and Muse.ai external sweep = unknown (shell down; Edge list re-fetched this pass still Borg + HyperNexus only, no Muse.ai or game tab). TODO four gaps stay open pending live first-time-human check. Nothing committed.
+
+## 2026-12-21 — Loop pass (shell down, Edge list corroborated)
+
+Observed via `web_fetch` (not shell): `http://127.0.0.1:9222/json/list` 200 OK with `(2) Chat — Bobbi` at `https://muse.ai/` (id `74D3612A354D4A8FD9E3AC311F4C9DA7`) plus `unitedbeats.net/?view=admin`; no `localhost:4174` game tab. `http://localhost:4174/` refused (server not running, cannot start without shell). `game/index.html` + `game/game.js` + `game/styles.css` still carry paste/folder/MIDI-learn-cancel/base-note/titles/focus/responsive hook from prior file-only passes; no code changed this pass. Secrets sweep: one regex hit only (`MEMORY.md` self-note, no value). Git/sync, `npm test`, `node tools/verify.mjs game`, CDP crawl, and Muse.ai post all blocked on shell; nothing committed per autonomy ladder. TODO four gaps stay open pending live check.
+
+## 2026-12-21 — Four-gap file trace (no shell; live legs unknown)
+
+1. MIDI learn/base-note (verified file-level): `game/index.html` has `midiLane` select, `LEARN MIDI NOTE`/`CANCEL LEARN`, `midiBase` 21–108; `game/game.js` calls `beginLearn`/`cancelLearn`, validates base-note, persists `masterbeat.midi`, reports armed/cancelled/invalid states; `game/midi.js` + `game/test/midi.test.js` cover steal-one-note, exit-learn, and serialize round-trip. Live MIDI device play = unknown.
+2. Paste/folder (verified file-level): `pasteInput` + `LOAD PASTED CHART` trims, guards empty, `reset`s, reports note count; `folderInput` filters `.bms/.bme/.bml`, loads first file, reports filename + count; `fileInput` keeps single-file path with keysound-hint update. Live file/folder picker = unknown.
+3. Responsive/theme (partially verified): `game/styles.css` has `:root` variables, `flex-wrap`, `max-width:100%`, one `@media (max-width:760px)` breakpoint, and `:focus-visible` rings; no theme switcher or compact/guided variants (see `IDEAS.md`). Live resize/theme = unknown.
+4. Affordances (structurally verified): every control in `game/index.html` carries a `title` explaining action/consequence; `renderBindList` adds per-lane rebind titles; `pasteStat`/`midiStat`/`soundStat`/`judgeNow` report empty/invalid/missing/duplicate states honestly. First-time-human comprehension = unknown.
+
+Edge re-fetch this pass: `http://127.0.0.1:9222/json/list` 200 OK (cache hit), same Bobbi `muse.ai` tab; no game tab. `VISION.md`/`MEMORY.md`/`ROADMAP.md`/`TODO.md`/`CHANGELOG.md` need no version change; TODO four stay `[ ]` until live. Nothing committed.
+
+## 2026-12-21 — TODO sync pass (shell still down; no live legs)
+
+Changed: `TODO.md` four stale descriptions synced to working-tree reality — MIDI `beginLearn` is called from `game/game.js:360`, paste/folder inputs exist, styles have variables + breakpoint, titles present. Boxes stay `[ ]` as live-verification gates (device play, picker, resize, first-time-human all unknown). Secrets re-sweep: no hits. Shell retry failed (`sandbox users are not ready`); Edge/Muse.ai fetch needs approval in headless run; `npm`/`node` verify, server start, CDP crawl, commit/push all blocked per autonomy ladder. Nothing committed.
+
+## 2026-12-21 — ROADMAP sync + stale-claim sweep
+
+Changed: `ROADMAP.md` Immediate now points at live-verification of the four file-level-wired surfaces instead of re-stating the old unwired descriptions. Sweep for `never calls` / `file-only` / `fixed-width` / `no media queries` returns zero current-state hits (only history in older HANDOFF entries). No version change; `VERSION.md` stays canonical at 0.8.0. Live legs remain blocked (shell + approval evidence this session); nothing committed.
+
+## 2026-12-21 — Tier-1 wiring re-trace (file tools only; live gates stay open)
+
+Verified file-level by read/search this pass:
+1. MIDI learn/base-note: `game/game.js:79` parses `masterbeat.midi`, `:94` persists on learn, `:349-366` wires `midiBase` 21–108 validation + `beginLearn`/`cancelLearn` + status text; `game/midi.js` steal-one-note + serialize round-trip; `game/test/midi.test.js` covers default map, velocity/junk, learn steal, base shift.
+2. Paste/folder: `game/game.js:334-339` paste trims/guards-empty/resets/reports count; `:341-347` folder filters `.bms/.bme/.bml`, loads first, reports name + count; `:324-330` single-file path with keysound-hint update.
+3. Responsive/theme: `game/styles.css` has `:root` variables, wrap, `max-width:100%`, one `@media (max-width:760px)` breakpoint, `:focus-visible` rings; no switcher or compact/guided variants.
+4. Affordances: `game/index.html:19-38` every control carries `title`; `pasteStat`/`midiStat`/`soundStat` report empty/invalid/missing states honestly.
+
+Live legs unknown (no execution): MIDI device play, file/folder picker behavior, resize/theme observation, first-time-human comprehension, `npm test`, `node tools/verify.mjs game`, server serve on 4174, Edge `:9222` crawl, Muse.ai sweep. Blockers quoted verbatim: shell `environment failure: sandbox enforcement unavailable: windows_elevated setup_required: sandbox users are not ready` + `The execution environment is broken: the command was never started and every later command will fail the same way. Do not retry and do not fabricate command output; report this environment failure.`; fetch `web_fetch failed: this action needs approval, but no one is available to answer it in this headless run. To run it, allow it with a permission rule or profile, or use an interactive session.` Nothing committed per autonomy ladder.
+
+## 2026-12-21 — Loop pass (shell down; Edge list + 4174 probed via fetch)
+
+Verified file-level by read/search this pass: `game/game.js` still wires `beginLearn`/`cancelLearn`, paste trim/guard, folder `.bms/.bme/.bml` filter, `midiBase` 21–108 validation with persist to `masterbeat.midi`; `game/index.html:19-38` every control keeps `title`; `game/styles.css` keeps variables, wrap, one 760px breakpoint, focus rings. Secrets sweep: regex hits only prior HANDOFF history + `MEMORY.md` self-note, no values.
+
+Observed via `web_fetch`: `http://127.0.0.1:9222/json/list` 200 OK — Muse tab present (`Muse`, `https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`); no `localhost:4174` game tab in list. `http://localhost:4174/` refused (`tcp connect error ... actively refused it (os error 10061)`); server not running and cannot start without shell. No CDP post to Muse.ai made (read-only fetch; never touch user tabs). Git/fetch/pull, submodule sync, `npm test`, `node tools/verify.mjs game`, crawl, commit/push all blocked per autonomy ladder (checks cannot pass without shell). TODO four gaps stay open pending live check. Nothing committed.
+
+## 2026-12-21 — Loop re-probe (Edge cache-hit; test-count corroboration)
+
+New file-level check: `game/test/` defines 32 `test(...)` blocks (course 6, engine 8, keysound 3, midi 4, scores 3, settings 4, timing 4), matching the `VERSION.md` 32/32 shape claim structurally — run still unknown, no shell. Edge `:9222/json/list` re-fetch 200 OK (cache hit, same 59797 bytes); Muse tab present, no `localhost:4174` game tab; `http://localhost:4174/` still refused (os error 10061). No tab touched, no code touched, nothing committed.
+
+## 2026-12-21 — Shell re-probe (live legs still blocked)
+
+Shell probe (`$PSVersionTable` + marker) failed again: `sandbox enforcement unavailable: windows_elevated setup_required: sandbox users are not ready` — command never started. Per claims discipline: MIDI device play, picker, resize/theme, first-time-human, `npm test`, `node tools/verify.mjs game`, 4174 serve, Edge crawl, Muse.ai sweep, commit/push all remain unknown/blocked, not green. No code touched, nothing committed.
+
+## 2026-12-21 — Server + route file-verify; live matrix restated
+
+Verified file-level by read: `game/server.js` serves files under `game/` only (`/` → `index.html`, else 404; MIME html/js/css/json; port `4174` via `PORT`). Route manifest stays one page + static assets — full crawl collapses to a single live load, still unexecuted. Verbatim gate, quoted from the failed probe: `environment failure: sandbox enforcement unavailable: windows_elevated setup_required: sandbox users are not ready` + `The execution environment is broken: the command was never started and every later command will fail the same way. Do not retry and do not fabricate command output; report this environment failure.` Live matrix: npm test 32/32, `verify.mjs`, 4174 serve, Edge console/network crawl, Muse.ai sweep + cross-verify, commit/push — all unknown/blocked, none green. Needs host repair of the shell sandbox; no code touched, nothing committed.
+
+## 2026-12-21 — Loop pass (shell blocked at first command; file-only)
+
+Portfolio: single-product repo MasterBeat (static `game/` on 4174, zero-dep). Tier 1 stays the four live-verification gaps in `TODO.md`; Tier 2 is stability/docs; Tier 3 is saber/knob/gamepad/mines/BGA per `ROADMAP.md` (Robert-confirm, stays warm, no build cycles on heavy engine gitlinks).
+
+Verified file-level by search/read: `beginLearn`/`cancelLearn` wired in `game/game.js:349-364`, `pasteInput`/`folderInput`/`midiBase` present in `game/index.html:24-32`, `game/server.js` still `/` → `index.html` else 404 on 4174. Secrets regex sweep: zero hits. `PLAN.md`/`VERSION.md`/`package.json` re-read, no version change.
+
+Blocked: shell failed on first command (`sandbox enforcement unavailable`, never started — no retry per message), so git fetch/pull, submodule sync, `npm test`, `verify.mjs`, server start, Edge CDP crawl, Muse.ai post, and commit/push all remain unknown/blocked. No code touched, nothing committed.
+
+## 2026-12-21 — Tier-1 file-level close (no shell retry; live legs blocked-not-green)
+
+Changed (working tree, file-verified by search/read only): `game/index.html:28` adds `themeBtn` with truthful title; `game/styles.css:2` adds `:root[data-theme="light"]` variables plus 420px breakpoint (`aside max-width:none` at 760px); `game/game.js:347` folder status now reports total found + loaded name, `:349-357` theme toggle persists `masterbeat.theme` and reports light/dark in `pasteStat`. No pure tested modules touched (`engine`/`settings`/`course`/`scores`/`keysound`/`midi` unchanged).
+
+Docs synced: `TODO.md` paste/folder + responsive/theme lines updated to new wiring (boxes stay `[ ]` for live picker/resize/theme observation); `CHANGELOG.md` gains an Unreleased working-tree line; `VERSION.md` stays canonical at 0.8.0. Secrets sweep: zero hits (prior pass).
+
+Live legs remain blocked-not-green pending host sandbox repair (no retry this pass): git fetch/pull, submodule sync, `npm test` 32/32 run, `node tools/verify.mjs game`, 4174 serve, Edge `:9222` crawl, Muse.ai sweep + cross-verify, commit/push. No tabs touched, nothing committed.
+
+## 2026-12-21 — MIDI/affordance file-level advance (no shell retry; live legs blocked-not-green)
+
+Changed (working tree, file-verified by search): `game/index.html:29` adds dedicated `themeStat` so the theme toggle no longer clobbers `pasteStat`; `game/game.js:349` adds `midiWindowText()` showing scratch + 7-key note numbers for the current base, wired into boot (`:353`), base-change (`:373`), and learn-cancel (`:383`); learn arming gains a lane 0-7 guard (`:377`); theme init prefers saved `masterbeat.theme` then OS `prefers-color-scheme` (`:354-358`), toggle reports to `themeStat` (`:364`). `game/midi.js` + tests untouched. Docs: `TODO.md` MIDI + affordance lines synced (boxes stay `[ ]` for live device/comprehension); `CHANGELOG.md` Unreleased line extended; `VERSION.md` stays 0.8.0.
+
+Live legs stay blocked-not-green (no retry): npm test/verify run, 4174 serve, Edge `:9222` full crawl, Muse.ai debate/sweep + cross-verify, git sync, commit/push. Nothing committed.
+
+## 2026-12-21 — Live-leg completion attempt (shell still down; file work preserved)
+
+Result: no live legs completed. One minimal shell probe re-ran at the completion ask and failed before start (`sandbox enforcement unavailable: windows_elevated setup_required: sandbox users are not ready` — command never started, no retry per that failure). Completed file-level theme/MIDI work from prior passes left intact (themeBtn/themeStat, folder count, midiWindowText, lane guard, OS-scheme default). Live matrix unchanged: git fetch/pull, submodule sync, `npm test`, `node tools/verify.mjs game`, 4174 serve, Edge `:9222` crawl, Muse.ai sweep + cross-verify, commit/push all remain unknown/blocked, none green. Nothing committed.
+
+## 2026-12-21 — Loop pass (shell blocked at first command; Edge fetch OK, 4174 refused)
+
+Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the four live-verification gaps in `TODO.md`; Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA stays warm, Robert-confirm, no engine gitlink init.
+
+Verified file-level: 32 `test(...)` blocks present (course 6, engine 8, keysound 3, midi 4, scores 3, settings 4, timing 4) — run unknown, no shell. `game/game.js:324-383` paste/folder/MIDI/theme wiring intact; `game/index.html:19-40` titles intact; `game/server.js` `/` → `index.html` else 404 on 4174. Secrets regex sweep: only history + MEMORY self-note, no values.
+
+Observed via `web_fetch`: `http://127.0.0.1:9222/json/list` 200 OK — Muse tab present (`Muse`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`), no `localhost:4174` game tab; `http://localhost:4174/` refused (os error 10061), server not running and cannot start without shell. No tabs touched, no CDP post, no code changed, nothing committed per autonomy ladder.
+
+## 2026-12-21 — Four-gap file re-verify + steer status (no shell retry; wiring intact)
+
+Verified file-level by read: paste (`game/game.js:334-340` trim/guard/reset/count), folder (`:341-348` `.bms/.bme/.bml` filter, total + name + count), MIDI learn/base (`game/midi.js` steal-one-note + serialize round-trip; `game/game.js:349-383` `midiWindowText`, 21–108 validation, lane 0–7 guard, persist `masterbeat.midi`), theme/responsive (`game/styles.css` variables, wrap, 760px + 420px breakpoints, focus rings; `themeBtn`/`themeStat` persist `masterbeat.theme` with OS-scheme default), affordances (`game/index.html:19-40` every control has `title`, status lines report empty/invalid/missing honestly).
+
+Fresh probes: Edge `:9222/json/list` 200 OK (cache hit) — `"title": "Muse"` + `"url": "https://muse.ai/"` present, zero `4174` hits in list; `http://localhost:4174/` refused (os error 10061). Live device play, picker behavior, resize/theme observation, first-time-human comprehension, `npm test`, `verify.mjs`, 4174 serve, Edge crawl, and Muse/Gemini/ChatGPT debate post + sweep all remain unknown/blocked (read-only fetch; no tab touched, no CDP write). TODO four boxes stay `[ ]` as live gates; no code changed, nothing committed.
+
+## 2026-12-21 — Loop pass (shell down at first command; Edge fetch OK, 4174 refused, 32 tests file-counted)
+
+Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the four live-verification gaps in `TODO.md`; Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA stays warm, Robert-confirm, no engine gitlink init.
+
+Verified file-level by search/read: 32 `test(...)` blocks re-counted (course 6, engine 8, keysound 3, midi 4, scores 3, settings 4, timing 4) — run unknown, no shell; `game/index.html:19-40` every button/input/select/textarea carries `title` directly or via parent label/div (bindList titles via `renderBindList`); `game/game.js:334-384` paste/folder/MIDI/theme wiring intact; `game/styles.css` variables + wrap + 760px/420px + focus rings; `game/server.js` `/` → `index.html` else 404 on 4174; `.gitignore` clean (no memory/doc ignores). Secrets regex sweep: zero hits.
+
+Observed via `web_fetch` (read-only, no tabs touched): `http://127.0.0.1:9222/json/list` 200 OK (57949 bytes, cache miss) — `Muse` tab present (`https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`), plus HyperBeat `:4175`, `:5190`, `:3000`, `:5002`, `:18081`; zero `4174` hits in full dump. `http://localhost:4174/` refused (os error 10061), server not running and cannot start without shell. No CDP post to Muse.ai, no crawl, no code changed, nothing committed per autonomy ladder (checks cannot pass without shell).
+
+## 2026-12-21 — Loop pass (/loop 29m; shell down, Edge list + 4174 re-probed via fetch)
+
+Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the four live-verification gaps in `TODO.md` (MIDI device play, picker behavior, resize/theme observation, first-time-human comprehension); Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA stays warm, Robert-confirm, no engine gitlink init.
+
+Verified file-level by search/read: 32 `test(` blocks (course 6, engine 8, keysound 3, midi 4, scores 3, settings 4, timing 4) — run unknown, no shell; `game/game.js:334-384` paste/folder/MIDI-learn-cancel/base-note/theme wiring intact; `game/index.html:19-40` every control carries `title`; `game/styles.css` variables + wrap + 760px/420px + focus rings; `game/server.js` `/` → `index.html` else 404 on 4174; `.gitignore` `node_modules/.hypernexus/.DS_Store/Thumbs.db` only (no memory/doc ignores); `.gitmodules` 10 engine gitlinks intact (beatoraja, ksm-v2, supersaber, itgmania, stepmania, pianogame, linthesia, hymnmania, arrowvortex, bobmani). Secrets regex sweep: zero value hits (only HANDOFF history + MEMORY self-note).
+
+Observed via `web_fetch` (read-only, no tabs touched, no CDP write): `http://127.0.0.1:9222/json/list` 200 OK (58080 bytes, cache miss, full dump read) — `Muse` tab present (`https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`); plus `:3106` CRM, `:18081` libjruntime, `:5002` Emperor Musk ×2, `:5190` frontend, `:3000` Omnifeed ×2, `unitedbeats.net/?view=admin`, `:3106` folders, `:7779` HyperNexus, Tampermonkey/FAQ/ads; zero `4174` hits. `http://localhost:4174/` refused (os error 10061), server not running and cannot start without shell. No Muse.ai debate post, no crawl, no Gemini/ChatGPT synthesis — advisory leg blocked, nothing executed. No code changed, nothing committed per autonomy ladder (checks cannot pass without shell; deploys/external sends need 2-model unanimity + Robert for billing/credentials/irreversible).
+
+## 2026-12-21 — Loop pass (/loop 29m; shell down at first command, Edge list OK, 4174 refused)
+
+Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the four live-verification gaps in `TODO.md` (MIDI device play, picker behavior, resize/theme observation, first-time-human comprehension); Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA stays warm, Robert-confirm, no engine gitlink init.
+
+Verified file-level by search/read: 32 `test(` blocks re-counted (course 6, engine 8, keysound 3, midi 4, scores 3, settings 4, timing 4) — run unknown, no shell; `game/game.js:334-384` paste/folder/MIDI-learn-cancel/base-note/theme wiring intact; `game/index.html:19-40` every control carries `title`; `game/styles.css` variables + wrap + 760px/420px + focus rings; `game/server.js` `/` → `index.html` else 404 on 4174; `.gitignore` clean (no memory/doc ignores); `.gitmodules` 10 engine gitlinks intact. Secrets regex sweep: zero value hits (only HANDOFF history + MEMORY self-note).
+
+Observed via `web_fetch` (read-only, no tabs touched, no CDP write): `http://127.0.0.1:9222/json/list` 200 OK (20374 bytes, cache miss) — `Muse` tab present (`Muse`, `https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`); plus `:3106` CRM, `:18081` libjruntime, `:5002` Emperor Musk ×2, HyperNexus `:7779`; zero `4174` hits in full dump. `http://localhost:4174/` refused (`tcp connect error ... actively refused it (os error 10061)`), server not running and cannot start without shell. Shell probe failed before start (`sandbox enforcement unavailable: windows_elevated setup_required: sandbox users are not ready` — command never started, no retry). No Muse.ai debate post, no crawl, no Gemini/ChatGPT synthesis. No code changed, nothing committed per autonomy ladder.
+
+## 2026-12-21 — Loop pass (file-tools only, no shell retry; Edge + 4174 re-probed)
+
+Tier 1 wiring re-verified file-level (no drift): `beginLearn`/`cancelLearn`, paste/folder inputs, `midiBase` 21–108, `themeBtn`/`themeStat` all present in `game/game.js` + `game/index.html`. No ROADMAP/TODO text change needed — four live gates stay open.
+
+Observed via `web_fetch` (read-only, no tabs touched, no CDP write): `http://127.0.0.1:9222/json/list` 200 OK (20374 bytes, cache hit) — `Muse` tab present (`https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`); zero `4174` hits. `http://localhost:4174/` refused (os error 10061), server not running and cannot start here. No Muse.ai post, no crawl, no Gemini/ChatGPT synthesis. No code changed, nothing committed per autonomy ladder.
+
+## 2026-12-21 — Loop pass (/loop 29m; shell down, Edge list + 4174 re-probed via fetch, one CSS fix)
+
+Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the four live-verification gaps in `TODO.md` (MIDI device play, picker behavior, resize/theme observation, first-time-human comprehension); Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA stays warm, Robert-confirm, no engine gitlink init.
+
+Changed (working tree, file-verified by read): `game/styles.css` theme now covers panels/fields/buttons via `--panel-2`/`--field`/`--field-border`/`--on-accent` variables (dark values identical, light values filled in; canvas intentionally stays a dark playfield); `CHANGELOG.md` Unreleased line extended. No tested modules touched. Secrets regex sweep: zero value hits.
+
+Observed via `muse.web_fetch` (read-only, no tabs touched, no CDP write): `http://127.0.0.1:9222/json/list` 200 OK (20815 bytes, cache miss, full dump read) — `Muse` tab present (`https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`); plus `:3106` CRM, `:18081` libjruntime, `:5002` Emperor Musk ×2, HyperNexus `:7779`; zero `4174` hits. `http://localhost:4174/` refused (os error 10061), server not running and cannot start without shell. Shell remains down (`sandbox users are not ready`, never started, no retry). No Muse.ai debate post, no crawl, no Gemini/ChatGPT synthesis. Git fetch/pull, submodule sync, `npm test`, `verify.mjs`, commit/push all blocked per autonomy ladder (checks cannot pass without shell). Nothing committed.
+
+## 2026-12-21 — Loop pass (/loop 29m; shell down at first command, Edge list + 4174 re-probed via fetch)
+
+Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the four live-verification gaps in `TODO.md` (MIDI device play, picker behavior, resize/theme observation, first-time-human comprehension); Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA stays warm, Robert-confirm, no engine gitlink init.
+
+Verified file-level by read/search (no drift): `game/game.js:334-384` paste trim/guard, folder `.bms/.bme/.bml` filter + total/name/count, `midiWindowText`, `midiBase` 21–108 validation, lane 0-7 guard, `beginLearn`/`cancelLearn`, theme persist `masterbeat.theme` with OS-scheme default; `game/index.html:19-40` every control keeps `title`; `game/styles.css` theme variables + wrap + 760px/420px + focus rings; `game/server.js` `/` → `index.html` else 404 on 4174. Test files file-count 32 `test(` blocks (course 6, engine 8, keysound 3, midi 4, scores 3, settings 4, timing 4) — run unknown, no shell. Secrets regex sweep: one self-note hit only (`MEMORY.md` no-secrets line), zero values.
+
+Observed via `muse.web_fetch` (read-only, no tabs touched, no CDP write): `http://127.0.0.1:9222/json/list` 200 OK (20374 bytes, cache miss) — `Muse` tab present (`Muse`, `https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`); plus `:3106` CRM, `:18081` libjruntime, `:5002` Emperor Musk ×2, HyperNexus `:7779`; zero `4174` hits in full dump. `http://localhost:4174/` refused (os error 10061), server not running and cannot start here. Shell probe failed at first command (`sandbox enforcement unavailable`, never started — no retry per that failure). No Muse.ai debate post, no crawl, no Gemini/ChatGPT synthesis. No code changed, nothing committed per autonomy ladder.
+
+## 2026-12-21 — Dual-agent QA attempt (Muse tab confirmed, CDP write path absent)
+
+Portfolio delta: none — single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 still the four live gates in `TODO.md`; Tier 2/3 unchanged.
+
+Consensus leg: `http://127.0.0.1:9222/json/list` re-fetched 200 OK (20374 bytes, cache hit) — `Muse` tab re-confirmed (`Muse`, `https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`); zero `4174` hits. Structured Gemini/ChatGPT debate post NOT made: this session has read-only `web_fetch` plus file tools, no CDP Runtime/Page write path, no browser-automation tool, and shell is down per standing failure — opening a websocket or driving the Muse tab would need a path that does not exist here. Per claims discipline no consensus/dissent is reported; advisory leg stays unknown, not executed. Nothing posted, no tabs touched.
+
+Coverage cross-verify: Edge side file-level route manifest stays one page (`game/server.js` `/` → `index.html` else 404; no routers, sitemap, or cloud functions) — full crawl collapses to a single live load, still unexecuted. Muse.ai internal-browser sweep likewise unexecuted (same missing write path). Verified wiring preserved, no game files touched. No code changed, nothing committed per autonomy ladder.
+
+## 2026-12-21 — Loop pass (/loop 29m; shell down, Edge list OK, 4174 refused)
+
+Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the four live-verification gaps in `TODO.md` (MIDI device play, picker behavior, resize/theme observation, first-time-human comprehension); Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA stays warm, Robert-confirm, no engine gitlink init. Scope gate holds: no new/staging repos, no build cycles on heavy engine gitlinks.
+
+Verified file-level by read/search (no drift): `game/game.js:334-384` paste/folder/MIDI-learn-cancel/base-note/theme wiring intact; `game/index.html:19-40` every control keeps `title`; `game/styles.css` variables + wrap + 760px/420px + focus rings; `game/server.js` `/` → `index.html` else 404 on 4174. Test count 32 `test(` blocks file-level only — run unknown, no shell. Secrets regex sweep: zero value hits (only `MEMORY.md` no-secrets line + HANDOFF history).
+
+Observed via `muse.web_fetch` (read-only, no tabs touched, no CDP write): `http://127.0.0.1:9222/json/list` 200 OK (cache miss, full dump read) — `Muse` tab present (`Muse`, `https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`); zero `4174` hits. `http://localhost:4174/` refused (os error 10061), server not running and cannot start without shell. Shell probe failed before start (`sandbox enforcement unavailable: windows_elevated setup_required`, never started, no retry). No Muse.ai debate post, no crawl, no Gemini/ChatGPT synthesis — advisory leg unknown, not executed. No code changed, nothing committed per autonomy ladder (checks cannot pass without shell; deploys/sends need 2-model unanimity + Robert for billing/credentials/irreversible).
+
+## 2026-12-21 — Loop pass (/loop 29m; workflow child-run failed, parent file-tools fallback)
+
+Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the four live-verification gaps in `TODO.md`; Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA stays warm, Robert-confirm, no engine gitlink init or build cycles (10 gitlinks in `.gitmodules`, reference-staging only).
+
+Verified file-level by read/search (no drift): `game/index.html:19-40` every control keeps `title`; `game/game.js:334-384` paste trim/guard, folder `.bms/.bme/.bml` filter + total/name/count, `midiWindowText`, `midiBase` 21–108 validation, lane 0-7 guard, `beginLearn`/`cancelLearn`, theme persist `masterbeat.theme` with OS-scheme default; `game/server.js` `/` → `index.html` else 404 on 4174; 32 `test('` blocks counted (course 6, engine 8, keysound 3, midi 4, scores 3, settings 4, timing 4) — run unknown, no shell. Secrets regex sweep: zero value hits (only `MEMORY.md` no-secrets line + HANDOFF history).
+
+Observed via `muse.web_fetch` (read-only, no tabs touched, no CDP write): `http://127.0.0.1:9222/json/list` 200 OK — `Muse` tab present (`https://muse.ai/`), zero `4174` hits in saved dump. `http://localhost:4174/` refused (os error 10061), server not running and cannot start here. Workflow child run failed (`sandbox enforcement unavailable`, zero inspected evidence); parent fell back to file tools only. No Muse.ai debate post, no crawl, no Gemini/ChatGPT synthesis. No code changed, nothing committed per autonomy ladder.
+
+## 2026-12-21 — Live-gate re-probe (shell still down; Edge + 4174 re-checked)
+
+Shell probe failed before start (`sandbox enforcement unavailable`, never started, no retry). Edge `:9222/json/list` 200 OK (cache hit) — `Muse` tab present, zero `4174` hits. `http://localhost:4174/` refused (os error 10061). Tier-1 live gates (MIDI device, picker/folder, resize/theme, first-time-human) plus `npm test`, `verify.mjs`, crawl, Muse.ai sweep, git sync/commit all stay unknown/blocked. File-level wiring preserved, no code changed, nothing committed.
+
+## 2026-12-21 — /loop close (file-tools only; shell + network denied, no retry)
+
+Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the four live gates in `TODO.md`; Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA warm, Robert-confirm, no engine gitlink init. No version change; `VERSION.md` stays canonical at 0.8.0.
+
+Route matrix (verified file-level): `game/server.js` `/` → `index.html` else 404; single page + static assets; no routers, `sitemap.xml`, or cloud functions. Control matrix (verified file-level): START/COURSE/RESTART, file/folder/paste + counts, keysound picker + missing-sample report, MIDI enable/learn/cancel/base-note + `midiWindowText`, hi-speed + rebind with duplicate refusal, results/course gauge. Live behavior, tooltips-on-hover, responsive resize, theme observation, and first-time-human comprehension = unknown (no execution).
+
+Coverage: parser/judgement/gauge/keysound/MIDI/settings/timing wiring traced file-level; 32 `test(` blocks counted (course 6, engine 8, keysound 3, midi 4, scores 3, settings 4, timing 4), run unknown. Defects: no new file-level defects; shell sandbox `windows_elevated setup_required` and `web_fetch: network access denied` block all live legs. Ops: git/submodule sync, `npm test`, `verify.mjs`, 4174 serve, Edge crawl, Muse.ai debate/sweep, commit/push — all blocked per autonomy ladder. Nothing committed.
+
+## 2026-12-21 — Loop pass (/loop 29m; shell down, Edge list OK, 4174 refused)
+
+Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the four live-verification gaps in `TODO.md` (MIDI device play, picker behavior, resize/theme observation, first-time-human comprehension); Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA stays warm, Robert-confirm, no engine gitlink init.
+
+Verified file-level by read (no drift): `game/index.html:19-40` every control keeps `title`; `game/game.js:334-384` paste trim/guard, folder filter + total/name/count, `midiWindowText`, `midiBase` 21–108 validation, lane 0-7 guard, `beginLearn`/`cancelLearn`, theme persist `masterbeat.theme` with OS-scheme default; `game/server.js` `/` → `index.html` else 404 on 4174; `.gitmodules` 10 engine gitlinks intact; `.gitignore` clean. Secrets sweep: no value hits.
+
+Observed via `muse.web_fetch` (read-only, no tabs touched, no CDP write): `http://127.0.0.1:9222/json/list` 200 OK (21587 bytes, cache miss) — `Muse` tab present (`Muse`, `https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`); zero `4174` hits in full dump. `http://localhost:4174/` refused (os error 10061), server not running and cannot start here. Shell remains down from session-start probe (`sandbox enforcement unavailable`, never started, no retry). No Muse.ai debate post, no crawl, no Gemini/ChatGPT synthesis. No code changed, nothing committed per autonomy ladder.
+
+## 2026-12-21 — Loop pass (/loop 29m; file-tools only, shell + fetch denied)
+
+Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the four live gates in `TODO.md` (MIDI device play, picker behavior, resize/theme observation, first-time-human comprehension); Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA warm, Robert-confirm, no engine gitlink init.
+
+Verified file-level by read (no drift): `VISION.md`/`VERSION.md` 0.8.0/`MEMORY.md`/`ROADMAP.md`/`TODO.md`/`DEPLOY.md`/`CHANGELOG.md`/`docs/DESIGN.md` consistent; `game/index.html:19-40` every control keeps `title`; `game/game.js:334-384` paste trim/guard, folder `.bms/.bme/.bml` filter + total/name/count, `midiWindowText`, `midiBase` 21–108 validation, lane 0-7 guard, `beginLearn`/`cancelLearn`, theme persist `masterbeat.theme` with OS-scheme default; `game/server.js` `/` → `index.html` else 404 on 4174. Secrets sweep (`password|secret|api-key|PRIVATE`, default root): zero hits.
+
+Live legs blocked-not-green, no retry per failure messages: shell `sandbox enforcement unavailable: windows_elevated setup_required` (never started); `muse.web_fetch` to `:9222/json/list` denied (`needs approval ... headless run`). So git fetch/pull, submodule sync, `npm test` 32/32 run, `verify.mjs`, 4174 serve, Edge CDP crawl, Muse.ai debate/sweep + cross-verify, commit/push all remain unknown/blocked. Workflow child-run path also unavailable (same sandbox). No code changed, nothing committed per autonomy ladder.
+
+## 2026-12-21 — Re-probe after reminder (wiring intact; shell + fetch still denied)
+
+Re-verified `game/game.js:334-384` paste/folder/MIDI/theme wiring intact by read; no drift, no edits. Fresh shell probe failed before start (`sandbox enforcement unavailable: windows_elevated setup_required`); fresh `web_fetch` to `:9222/json/list` denied (`needs approval ... headless run`). Live gates (tests, 4174 serve, Edge crawl, Muse.ai sweep, git sync, commit/push) stay unknown/blocked. Nothing committed.
+
+## 2026-12-21 — Loop pass (/loop 29m; file+fetch only, shell down at first command)
+
+Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the four live gates in `TODO.md`; Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA warm, Robert-confirm, no engine gitlink init. No version change; `VERSION.md` stays 0.8.0.
+
+Verified file-level (no drift): `beginLearn`/`cancelLearn`, `pasteInput`/`folderInput`, `midiBase` 21–108, `themeBtn`/`themeStat` present in `game/game.js` + `game/index.html`; secrets regex sweep zero value hits (only HISTORY + MEMORY self-note).
+
+Observed via `muse.web_fetch` (read-only, no tabs touched, no CDP write): `http://127.0.0.1:9222/json/list` 200 OK (21839 bytes, cache miss) — `Muse` tab present (`Muse`, `https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`); plus `:3200` Borg, `:3106` CRM, `:5002` Emperor Musk ×2, `:3000` radio ×3, `:18081` libjruntime, HyperNexus `:7779`; zero `4174` hits. `http://localhost:4174/` refused (os error 10061), server not running and cannot start here. Shell probe failed at first command (`sandbox enforcement unavailable: windows_elevated setup_required`, never started, no retry). No Muse.ai debate post, no crawl, no Gemini/ChatGPT synthesis — advisory leg unknown, not executed. No code changed, nothing committed per autonomy ladder.
+
+## 2026-12-21 — Re-verify pass (file + fresh Edge fetch; consensus still has no write path)
+
+Re-read `game/game.js:334-384` (paste trim/guard, folder `.bms/.bme/.bml` filter + total/name/count, `midiWindowText`, base 21–108 validation, lane 0–7 guard, `beginLearn`/`cancelLearn`, theme persist `masterbeat.theme`), `game/index.html:19-40` (every control keeps `title`), `game/server.js` (`/` → `index.html` else 404 on 4174), `TODO.md` (four live gates still `[ ]`). No drift, no code changed.
+
+Fresh `web_fetch` to `http://127.0.0.1:9222/json/list`: 200 OK, 21839 bytes, cache hit — same snapshot, `Muse` tab re-confirmed (`Muse`, `https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`); zero `4174` hits in the portion read. Muse.ai debate/sweep NOT posted: this session has read-only fetch plus file tools, no CDP/Runtime write path and no shell for browser automation, and the standing rule bars touching user tabs — so the advisory leg stays unknown, not executed, not green. Live device play, picker behavior, resize/theme observation, first-time-human comprehension, `npm test`, `verify.mjs`, 4174 serve, crawl, git sync, commit/push all remain unknown/blocked. Nothing committed.
+
+## 2026-12-21 — Verify-gate fix + live legs (escalated shell healthy; 32/32 green, 4174 serves 200)
+
+Fixed `tools/verify.mjs`: it only parsed TAP `# tests/# pass/# fail`, but Node 24's default spec reporter prints `ℹ tests / ℹ pass / ℹ fail` — green suites misreported as failure. Added an `ℹ`-format fallback (TAP tried first). `node tools/verify.mjs game` now prints `VERIFY game: tests=32 pass=32 fail=0 / VERIFY OK` (exit 0), matching the spec output's own counts. No test files touched.
+
+Observed live: `node game/server.js` started briefly and `http://localhost:4174/` returned 200 (4142 bytes, MasterBeat title present); probe server stopped afterward. Edge `:9222/json/list` 200 OK — `Muse` tab re-confirmed (`https://muse.ai/`, id `74D3612A354D4A8FD9E3AC311F4C9DA7`); zero `4174` hits; `http://localhost:4174/` refused with no server running (os error 10061), as expected. No CDP write path exists here (read-only fetch; user tabs never touched), so the full console/network crawl and the Muse.ai debate/sweep post stay unexecuted — advisory leg unknown, not green. MIDI device play, picker behavior, resize/theme observation, first-time-human comprehension stay open in `TODO.md`.
+
+Git: fetched/pulled origin clean (fast-forwarded 5 upstream builder-prompt doc commits `4cded89..f2946fb`, zero file overlap with this tree). Submodule status empty — 10 engine gitlinks uninitialized, reference-staging only per scope gate. Secrets sweep: zero value hits. Product files + core docs committed now that checks pass; `fleet-*`/`report.md` loop artifacts left untracked by choice.

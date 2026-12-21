@@ -1,0 +1,14 @@
+# MasterBeat — Changelog
+
+Canonical version/date: [VERSION.md](VERSION.md).
+
+- Unreleased (working tree, unverified live): folder load reports total charts found + loaded name; `TOGGLE THEME` switches `data-theme` light/dark persisted as `masterbeat.theme` with dedicated `themeStat` (defaults to OS `prefers-color-scheme`); theme now covers panels/fields/buttons via variables (dark values unchanged; canvas stays a dark playfield); second small-screen breakpoint at 420px; `midiStat` shows the live note window on boot/base-change/cancel with a lane 0-7 guard; `tools/verify.mjs` also accepts Node 24 `ℹ tests/pass/fail` summaries (TAP still tried first).
+
+- 0.8.0 (2026-11-30): MIDI keyboard input with learn-mode rebinding and base-note shift.
+- 0.7.0: measure-length timing conformance with hand-computed tests.
+- 0.6.0: WAV keysound indexing and browser playback plan.
+- 0.5.0: local leaderboards and score persistence.
+- 0.4.0: course/dan mode with shared harsh gauge.
+- 0.3.0: hi-speed setting and key rebinding UI.
+- 0.2.0: long-note support in parser and renderer.
+- 0.1.0: parser + judgement core, playable web game, demo chart, results.

@@ -290,7 +290,7 @@ async function start() {
 
 function renderBindList() {
   $('bindList').innerHTML = LANES.map((l, i) =>
-    `<button data-bind="${i}" class="${pendingBindLane === i ? 'binding' : ''}">${l.name}: ${settings.keys[i].replace('Key', '')}${pendingBindLane === i ? ' (press a key...)' : ''}</button>`).join(' ');
+    `<button data-bind="${i}" title="Rebind ${l.name}: click, then press a key" class="${pendingBindLane === i ? 'binding' : ''}">${l.name}: ${settings.keys[i].replace('Key', '')}${pendingBindLane === i ? ' (press a key...)' : ''}</button>`).join(' ');
   document.querySelectorAll('[data-bind]').forEach(b => b.onclick = () => { pendingBindLane = Number(b.dataset.bind); renderBindList(); });
 }
 $('hiSpeed').value = settings.hiSpeed;
@@ -331,4 +331,55 @@ $('fileInput').onchange = async e => {
     : 'Keysounds: synth fallback (this chart has no #WAV samples)';
 };
 $('soundInput').onchange = e => { if (e.target.files.length) loadSoundFiles(e.target.files); };
+$('pasteBtn').onclick = () => {
+  const text = $('pasteInput').value.trim();
+  if (!text) { $('pasteStat').textContent = 'Paste empty — nothing loaded.'; return; }
+  $('fileInput').dataset.bms = text;
+  reset(text);
+  $('pasteStat').textContent = `Pasted chart loaded (${chart.notes.length} notes).`;
+};
+$('folderInput').onchange = async e => {
+  const files = [...(e.target.files || [])].filter(f => /\.(bms|bme|bml)$/i.test(f.name));
+  if (!files.length) { $('pasteStat').textContent = 'Folder has no .bms/.bme/.bml files.'; return; }
+  const text = await files[0].text();
+  $('fileInput').dataset.bms = text;
+  reset(text);
+  $('pasteStat').textContent = `Folder: ${files.length} chart(s) found — loaded ${files[0].name} (${chart.notes.length} notes).`;
+};
+const midiWindowText = () => {
+  const b = midiMapper.baseNote;
+  return `MIDI: base ${b} — scratch ${b - 1}, keys ${b}/${b + 2}/${b + 4}/${b + 5}/${b + 7}/${b + 9}/${b + 11}`;
+};
+if ($('midiStat').textContent === 'MIDI: not enabled') $('midiStat').textContent = `${midiWindowText()} — not enabled`;
+const savedTheme = localStorage.getItem('masterbeat.theme');
+const prefersLight = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches;
+const initialTheme = savedTheme || (prefersLight ? 'light' : 'dark');
+if (initialTheme === 'light') document.documentElement.dataset.theme = 'light';
+$('themeStat').textContent = `Theme: ${initialTheme}.`;
+$('themeBtn').onclick = () => {
+  const next = document.documentElement.dataset.theme === 'light' ? '' : 'light';
+  if (next) document.documentElement.dataset.theme = next;
+  else delete document.documentElement.dataset.theme;
+  localStorage.setItem('masterbeat.theme', next || 'dark');
+  $('themeStat').textContent = next ? 'Theme: light.' : 'Theme: dark.';
+};
+$('midiBase').value = midiMapper.baseNote;
+$('midiBase').onchange = e => {
+  const n = Number(e.target.value);
+  if (!Number.isInteger(n) || n < 21 || n > 108) { $('midiStat').textContent = 'MIDI: base note must be 21-108'; return; }
+  const fresh = new MidiMapper(n);
+  midiMapper.baseNote = fresh.baseNote; midiMapper.map = fresh.map; midiMapper.cancelLearn();
+  localStorage.setItem('masterbeat.midi', midiMapper.serialize());
+  $('midiStat').textContent = `MIDI: base note ${n} (window reset; custom learns cleared) — ${midiWindowText()}`;
+};
+$('midiLearnBtn').onclick = () => {
+  const lane = Number($('midiLane').value);
+  if (!Number.isInteger(lane) || lane < 0 || lane > 7) { $('midiStat').textContent = 'MIDI: pick lane 0-7 first'; return; }
+  midiMapper.beginLearn(lane);
+  $('midiStat').textContent = `MIDI: learn armed for lane ${lane} — play one note`;
+};
+$('midiCancelBtn').onclick = () => {
+  midiMapper.cancelLearn();
+  $('midiStat').textContent = `MIDI: learn cancelled — ${midiWindowText()}`;
+};
 reset(DEMO_BMS); draw();
