@@ -8,8 +8,9 @@
 - [ ] Run beatoraja itself for a binary timing diff (needs Java toolchain; heavier future check)
 - [ ] Robert-confirm: saber/knob mode sequencing (P4, via engines/supersaber + ksm-v2)
 - [ ] Init heavy engines locally only when working in them (`git submodule update --init engines/<name>`)
-- [ ] Live-verify MIDI learn-mode + base-note shift with a physical device (verified live 2026-12-21 headless: enable refused honestly without permission, learn arm/cancel + `midiWindowText`, base 200 refused / 65 accepted with reset text; device play unknown)
-- [x] Live-verify chart paste box + single-file loading (verified live 2026-12-21: `[QA-AUDIT-TEST]` paste loads 4 notes with counts reset, empty paste guarded, `.bms` upload loads with honest synth-fallback hint)
-- [ ] Live-verify folder picker via the OS dialog (wired: `folderInput` filters `.bms/.bme/.bml` and reports total + name + count; synthetic multi-file set does not fire the handler headless)
-- [x] Live-verify responsive layout and theme hooks (verified live 2026-12-21: 390px viewport has no horizontal overflow with aside visible, theme toggles dark→light→dark with honest `themeStat`)
+- [ ] Live-verify MIDI learn-mode + base-note shift with a physical device (CDP-verified live 2026-12-22 on the real tab: arm `MIDI: learn armed for lane 1`, cancel with window text, base 200 refused / 60 accepted with reset text; device play unknown)
+- [x] Live-verify chart paste box + single-file loading (CDP-verified live 2026-12-22 on the real tab: `[QA-AUDIT-TEST]` paste loads with counts, empty paste guarded, unknown channel `#00199` now surfaces `— ignored: #00199` in `songInfo` + tooltip instead of dropping silently)
+- [ ] Live-verify folder picker via the OS dialog (CDP-verified live 2026-12-22: `folderInput` accepts `.bms/.bme/.bml` + `webkitdirectory`, `fileInput` filter + keysound hint path intact; OS dialog itself cannot be driven headless)
+- [x] Live-verify responsive layout and theme hooks (CDP-verified live 2026-12-22: 390px mobile emulation + desktop widths, zero horizontal overflow either way; theme double-toggle flips `data-theme` and persists `masterbeat.theme`)
 - [ ] First-time-human comprehension check (structurally verified: every control carries `title`, status lines report empty/invalid/missing states honestly, desktop screenshot inspected; needs a fresh human, not the builder)
+- [ ] Proposed (P2, Robert call): honest START/COURSE status when audio cannot resume — CDP-synthesized clicks run the handlers with no errors but the loop stalls at `await audioCtx.resume()` with no trusted gesture (background tab); real clicks are unaffected, so this is an edge-hardening question, not a live defect

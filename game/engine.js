@@ -103,7 +103,11 @@ export function parseBMS(text) {
     for (const { channel, data } of measures.get(measure)) {
       const lane = CHANNEL_TO_LANE[channel];
       const lnLane = LN_CHANNEL_TO_LANE[channel];
-      if (lane === undefined && lnLane === undefined) continue;
+      // Unknown play channels are reported, never silently dropped (02/03 are handled above).
+      if (lane === undefined && lnLane === undefined) {
+        if (channel !== '02' && channel !== '03') chart.unsupported.push(`#${String(measure).padStart(3, '0')}${channel}`);
+        continue;
+      }
       const slots = data.length / 2;
       for (let i = 0; i < slots; i++) {
         if (data.slice(i * 2, i * 2 + 2) === '00') continue;

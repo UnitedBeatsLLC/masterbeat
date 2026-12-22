@@ -54,6 +54,17 @@ test('long notes: unterminated LN is reported and dropped, never zero-length', (
   assert.ok(c.unsupported.some(u => u.includes('LN-unterminated')));
 });
 
+test('unknown data channels are reported, never silently dropped', () => {
+  const c = parseBMS('#BPM 120\n#00199:01020304\n#00211:0100000000000000\n');
+  assert.equal(c.notes.length, 1);
+  assert.ok(c.unsupported.some(u => u.includes('99')), `unsupported=${JSON.stringify(c.unsupported)}`);
+});
+
+test('measure-length (02) and BPM (03) channels are handled, not reported', () => {
+  const c = parseBMS('#BPM 120\n#00102:0000000000000001\n#00103:00000000F0000000\n#00211:0100000000000000\n');
+  assert.ok(!c.unsupported.some(u => u.endsWith('02') || u.endsWith('03')), `unsupported=${JSON.stringify(c.unsupported)}`);
+});
+
 test('evaluateHold: clean hold keeps head judgement, early release breaks to BAD', () => {
   const c = parseBMS(DEMO_BMS);
   const ln = c.notes.find(n => n.type === 'ln');
