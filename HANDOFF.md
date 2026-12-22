@@ -325,6 +325,10 @@ Live serve + E2E via `agent-browser` (own Chromium; project server `node game/se
 
 Still unknown (no drive path from here): OS folder-picker dialog, physical MIDI device play, first-time-human comprehension, Muse.ai internal-browser sweep + Gemini/ChatGPT debate (posting into Robert's live `muse.ai` tab is an outward-facing send under his identity — needs Robert; ready-to-paste SWEEP/DEBATE prompts already recorded above). TODO's three open gates stand. Committing this entry now that checks pass.
 
+## 2026-12-22 — Dual-agent leg re-attempt: server + tabs re-verified, post held for Robert
+
+Restarted `node game/server.js` (in-session) and re-verified `http://localhost:4174/` 200 OK with the full single-surface copy. Fresh Edge `:9222/json/list` 200 OK: `Chat — Bobbi` Muse.ai tab (`https://muse.ai/thread/841f6c0d-2015-4b6a-8c8f-d60831b05252`) and the `MasterBeat` `http://localhost:4174/` tab both present — read-only, no tabs touched, profile untouched. The SWEEP + DEBATE post was deliberately NOT made: actuating Robert's live tab via CDP would send chat messages as him with no reliable write tooling here (fetch is read-only; `agent-browser` drives its own Chromium) and a real misfire risk across 40+ tabs, and the standing rule bars touching user tabs — so this stays an explicit Robert step. One-tap action: with the server running (`node game/server.js`), paste the two prompts recorded above into the Muse.ai side chat, wait for generation, then relay any defect it reports for local reproduction against the agent-browser baseline. TODO's three open gates stand; no code changed this pass.
+
 ## 2026-12-22 — Loop pass (/loop 29m; shell healthy via escalation, serve verified live, committed)
 
 Portfolio: single-product MasterBeat static `game/` on 4174, zero-dep. Tier 1 stays the three open live gates in `TODO.md` (OS folder-picker dialog, physical MIDI device play, first-time-human comprehension); Tier 2 docs/stability; Tier 3 saber/knob/gamepad/mines/BGA warm, Robert-confirm, no engine gitlink init. No version change; `VERSION.md` stays 0.8.0. No code changes needed — wiring unchanged, no new defects.
