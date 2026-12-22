@@ -272,9 +272,18 @@ function loadCourseStage(idx) {
   $('maxEx').textContent = keeper.maxEx;
   updateHud(keeper.snapshot());
 }
-async function startCourse() {
+async function ensureAudio() {
+  // Browsers gate AudioContext behind a trusted user gesture. CDP-synthesized
+  // clicks (and background tabs) resolve resume() without running, which used
+  // to leave the game silently stalled at READY. Report that state honestly.
   if (!audioCtx) audioCtx = new AudioContext();
-  await audioCtx.resume();
+  // resume() may never settle without a trusted gesture (CDP-synthesized
+  // clicks, background tabs) — race it so START never stalls silently.
+  try { await Promise.race([audioCtx.resume(), new Promise(r => setTimeout(r, 1000))]); } catch (_) { /* fall through to state check */ }
+  return audioCtx.state === 'running';
+}
+async function startCourse() {
+  const audioOk = await ensureAudio();
   const course = demoCourse(parseBMS);
   courseCharts = course.stages.map(s => ({
     title: s.title, bpm: 132, notes: s.notes.map(n => ({ ...n, hit: false, judged: null })),
@@ -285,15 +294,18 @@ async function startCourse() {
   $('result').classList.add('hidden');
   $('courseStat').textContent = `${course.name} - Stage 1/${course.stages.length} - COURSE GAUGE 100`;
   startAt = audioCtx.currentTime + 1.0;
-  playing = true; loop();
+  playing = true;
+  if (!audioOk) $('judgeNow').textContent = 'PLAYING (audio blocked — click START COURSE again for sound)';
+  loop();
 }
 async function start() {
-  if (!audioCtx) audioCtx = new AudioContext();
-  await audioCtx.resume();
+  const audioOk = await ensureAudio();
   courseRun = null; $('courseStat').textContent = '';
   reset($('fileInput').dataset.bms || DEMO_BMS);
   startAt = audioCtx.currentTime + 1.0;
-  playing = true; loop();
+  playing = true;
+  if (!audioOk) $('judgeNow').textContent = 'PLAYING (audio blocked — click START again for sound)';
+  loop();
 }
 
 function renderBindList() {
