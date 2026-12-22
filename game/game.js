@@ -116,6 +116,12 @@ function now() { return audioCtx ? audioCtx.currentTime - startAt : 0; }
 function reset(bmsText) {
   chart = parseBMS(bmsText);
   keeper = new ScoreKeeper(chart.notes.length);
+  // A fresh chart is a fresh run: drop course mode, stale input, and stale judgements.
+  courseRun = null; courseCharts = [];
+  held.clear(); holding.clear();
+  lastJudge = ''; lastJudgeAt = 0;
+  $('courseStat').textContent = '';
+  $('judgeNow').textContent = 'READY';
   const ignored = [...new Set(chart.unsupported || [])];
   $('songInfo').textContent = `${chart.title || 'Untitled'} - ${chart.artist || ''} (BPM ${chart.bpm}, ${chart.notes.length} notes)` + (ignored.length ? ` — ignored: ${ignored.slice(0, 3).join(', ')}${ignored.length > 3 ? ` +${ignored.length - 3} more` : ''}` : '');
   $('songInfo').title = ignored.length ? `Unsupported commands reported, not loaded: ${ignored.join(', ')}` : 'Loaded chart info';
@@ -261,7 +267,7 @@ function finish() {
 function loadCourseStage(idx) {
   chart = courseCharts[idx];
   keeper = new ScoreKeeper(chart.notes.length);
-  holding.clear();
+  holding.clear(); held.clear();
   $('songInfo').textContent = `${chart.title} (Course stage ${idx + 1})`;
   $('maxEx').textContent = keeper.maxEx;
   updateHud(keeper.snapshot());
@@ -327,6 +333,7 @@ $('fileInput').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   $('fileInput').dataset.bms = await f.text();
   reset($('fileInput').dataset.bms);
+  $('pasteStat').textContent = `File loaded: ${f.name} (${chart.notes.length} notes).`;
   const want = Object.keys(chart.wavs || {}).length;
   $('soundStat').textContent = want
     ? `Keysounds: chart wants ${want} samples - load its audio files below (missing samples use synth)`
